@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from pycocotools import mask as mask_utils
 
 
 EXPECTED_CATEGORIES = {
@@ -50,35 +51,19 @@ def image_to_tensor(image_path):
 
 def coco_rle(mask):
     """Codifica una máscara booleana en el RLE comprimido de COCO."""
-    values = np.asarray(mask, dtype=np.uint8).ravel(order="F")
-    counts = []
-    current, length = 0, 0
-    for value in values:
-        if value != current:
-            counts.append(length)
-            current, length = value, 0
-        length += 1
-    counts.append(length)
-
-    encoded = []
-    for index, count in enumerate(counts):
-        value = count - (counts[index - 2] if index > 2 else 0)
-        while True:
-            character = value & 0x1F
-            value >>= 5
-            more = value != (-1 if character & 0x10 else 0)
-            if more:
-                character |= 0x20
-            character += 48
-            encoded.append(chr(character + (1 if character >= 92 else 0)))
-            if not more:
-                break
-    return {"size": list(mask.shape), "counts": "".join(encoded)}
+    encoded = mask_utils.encode(np.asfortranarray(mask, dtype=np.uint8))
+    return {"size": encoded["size"], "counts": encoded["counts"].decode("ascii")}
 
 
-def write_predictions(input_dir, output_path, detector, device="cpu"):
-    """Ejecuta el detector para todas las imágenes del contrato oficial."""
+def write_predictions(input_dir, output_path, detector, device="cpu", *, image_ids=None):
+    """Ejecuta el detector sobre todas las imágenes o sobre los IDs solicitados."""
     images = json.loads((input_dir / "images.json").read_text(encoding="utf-8"))["images"]
+    if image_ids is not None:
+        by_id = {int(image["id"]): image for image in images}
+        unknown = sorted(set(image_ids) - by_id.keys())
+        if unknown:
+            raise ValueError(f"IDs de imágenes fuera de images.json: {unknown}")
+        images = [by_id[image_id] for image_id in dict.fromkeys(image_ids)]
     try:
         import torch
         context = torch.no_grad()
@@ -126,6 +111,7 @@ def main(argv=None):
     detect.add_argument("--output", type=Path, required=True)
     detect.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS)
     detect.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+    detect.add_argument("--image-ids", type=int, nargs="+", help="IDs de imágenes que se deben inferir")
 
     args = parser.parse_args(argv)
     if args.task == "detect":
@@ -139,6 +125,7 @@ def main(argv=None):
             args.output,
             load_detector(args.weights, args.device),
             args.device,
+            image_ids=args.image_ids,
         )
 
 

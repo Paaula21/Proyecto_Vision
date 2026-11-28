@@ -25,7 +25,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-import numpy as np
+from pycocotools import mask as mask_utils
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -61,8 +61,7 @@ def score_predictions(predictions_path: Path, ground_truth_path: Path, image_ids
     ground_truth = evaluator.load_gt(ground_truth_path)
     predictions = load_json(predictions_path)
     valid_predictions, warnings = evaluator.validate(predictions, ground_truth)
-    with fast_mask_iou(evaluator):
-        metrics = evaluator.evaluate(ground_truth, valid_predictions, image_ids)
+    metrics = evaluator.evaluate(ground_truth, valid_predictions, image_ids)
     return {"metrics": metrics, "warnings": warnings}
 
 
@@ -73,100 +72,9 @@ def filter_predictions(predictions: list[dict[str, Any]], threshold: float) -> l
     return [prediction for prediction in predictions if float(prediction["score"]) >= threshold]
 
 
-class _FastMaskIoU:
-    """Compute exact RLE IoU without decoding every pair to a full image."""
-
-    def __init__(self) -> None:
-        self._cache: dict[int, tuple[tuple[int, ...], int, tuple[int, int, int, int]]] = {}
-
-    @staticmethod
-    def _runs(rle: dict[str, Any]) -> tuple[int, ...]:
-        counts = rle["counts"]
-        runs = list(counts) if isinstance(counts, list) else []
-        if not isinstance(counts, list):
-            value = shift = 0
-            for character in counts:
-                code = ord(character) - 48
-                value |= (code & 0x1F) << shift
-                if code & 0x20:
-                    shift += 5
-                    continue
-                if code & 0x10:
-                    value |= -1 << shift
-                runs.append(value + (runs[-2] if len(runs) > 1 else 0))
-                value = shift = 0
-        return tuple(int(run) for run in runs)
-
-    def _record(self, rle: dict[str, Any]) -> tuple[tuple[int, ...], int, tuple[int, int, int, int]]:
-        key = id(rle)
-        record = self._cache.get(key)
-        if record is not None:
-            return record
-        runs = self._runs(rle)
-        area = sum(runs[1::2])
-        from pycocotools import mask as mask_utils
-
-        x, y, width, height = (int(value) for value in mask_utils.toBbox([rle])[0])
-        record = (runs, area, (x, y, x + width, y + height))
-        self._cache[key] = record
-        return record
-
-    @staticmethod
-    def _intersection(first: tuple[int, ...], second: tuple[int, ...]) -> int:
-        first_index = second_index = 0
-        first_remaining = first[0] if first else 0
-        second_remaining = second[0] if second else 0
-        intersection = 0
-        while first_index < len(first) and second_index < len(second):
-            shared = min(first_remaining, second_remaining)
-            if first_index % 2 and second_index % 2:
-                intersection += shared
-            first_remaining -= shared
-            second_remaining -= shared
-            if first_remaining == 0:
-                first_index += 1
-                if first_index < len(first):
-                    first_remaining = first[first_index]
-            if second_remaining == 0:
-                second_index += 1
-                if second_index < len(second):
-                    second_remaining = second[second_index]
-        return intersection
-
-    def iou(self, detections: list[dict[str, Any]], ground_truth: list[dict[str, Any]], iscrowd: list[int]) -> np.ndarray:
-        result = np.zeros((len(detections), len(ground_truth)), dtype=float)
-        gt_records = [self._record(mask) for mask in ground_truth]
-        for detection_index, detection in enumerate(detections):
-            detection_runs, detection_area, detection_bbox = self._record(detection)
-            dx0, dy0, dx1, dy1 = detection_bbox
-            for gt_index, (gt_runs, gt_area, (gx0, gy0, gx1, gy1)) in enumerate(gt_records):
-                if dx1 <= gx0 or gx1 <= dx0 or dy1 <= gy0 or gy1 <= dy0:
-                    continue
-                intersection = self._intersection(detection_runs, gt_runs)
-                union = detection_area if iscrowd[gt_index] else detection_area + gt_area - intersection
-                result[detection_index, gt_index] = intersection / union if union else 0.0
-        return result
-
-
-class fast_mask_iou:
-    """Temporarily replace the official evaluator's repeated RLE IoU calls."""
-
-    def __init__(self, evaluator: Any) -> None:
-        self.evaluator = evaluator
-        self.original = evaluator.mask_utils.iou
-        self.calculator = _FastMaskIoU()
-
-    def __enter__(self) -> "fast_mask_iou":
-        self.evaluator.mask_utils.iou = self.calculator.iou
-        return self
-
-    def __exit__(self, exception_type: Any, exception: Any, traceback: Any) -> None:
-        self.evaluator.mask_utils.iou = self.original
-
-
 def mask_iou(first: dict[str, Any], second: dict[str, Any]) -> float:
     """Return pixel IoU for two COCO RLE masks."""
-    return float(_FastMaskIoU().iou([first], [second], [0])[0][0])
+    return float(mask_utils.iou([first], [second], [0])[0][0])
 
 
 def _prediction_groups(predictions: list[dict[str, Any]]) -> dict[int, list[dict[str, Any]]]:
@@ -185,7 +93,6 @@ def classify_errors(
     """Classify prediction errors using deterministic mask-IoU matching."""
     ground_truth = load_official_evaluator().load_gt(ground_truth_path)
     grouped = _prediction_groups(predictions)
-    iou_calculator = _FastMaskIoU()
     selected = set(image_ids)
     summary: dict[str, Any] = {
         "iou_threshold": iou_threshold,
@@ -223,7 +130,7 @@ def classify_errors(
             "matched": 0,
         }
 
-        ious = iou_calculator.iou(
+        ious = mask_utils.iou(
             [prediction["segmentation"] for prediction in image_predictions],
             gt_masks,
             [0] * len(gt_masks),

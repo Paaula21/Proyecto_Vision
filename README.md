@@ -88,23 +88,28 @@ umbrales `0.05`, `0.25` y `0.50`, y producir el informe agregado:
 python -m analysis.run_issue6_analysis --train --device cpu
 ```
 
-El resultado queda en `.artifacts/issue6/`. El informe reproducible se escribe
-en `.artifacts/issue6/issue6_report.md` y `analysis/issue6_report.md`; las
+El resultado queda en `.artifacts/issue6/`. El informe `issue6_report.md`
+incluye el tiempo de entrenamiento, inferencia y evaluación por fold. Las
 métricas agregadas y la recomendación se guardan en `aggregate_metrics.json` y
-`recommendation.json`.
+`recommendation.json`, en el mismo directorio. El [informe del
+repositorio](analysis/issue6_report.md) recoge el diagnóstico de la ejecución
+anterior en GPU y la comprobación de la corrección.
 
-Si ya existen checkpoints en `.artifacts/issue6/fold_k/weights/`, se puede
-reutilizar el análisis sin volver a entrenar:
+Para evaluar en CUDA los checkpoints de cinco épocas del informe, ejecuta el
+siguiente comando en la máquina donde se entrenaron. La carpeta de salida
+nueva conserva los resultados anteriores para poder compararlos. Cada fold
+infiere sus 50 imágenes de validación y reutiliza esas predicciones para
+evaluar los tres umbrales.
 
 ```bash
 python -m analysis.run_issue6_analysis \
-  --weights-root .artifacts/issue6 \
-  --skip-visualizations
+  --weights-root .artifacts/issue6_gpu_5_stable \
+  --output .artifacts/issue6_gpu_5_rle +  --device cuda --skip-visualizations
 ```
 
 El checkpoint disponible actualmente puede reutilizarse para una comprobación
-provisional del fold 0. `--image-limit` limita la inferencia a imágenes de
-validación y el informe queda marcado como provisional:
+provisional del fold 0. `--image-limit` aplica el mismo límite a la inferencia
+y a la evaluación, y el informe queda marcado como provisional.
 
 ```powershell
 .\.venv\Scripts\python.exe -m analysis.run_issue6_analysis `
@@ -128,10 +133,8 @@ directorio de salida y añade `--exclude-iscrowd`:
   --device cpu
 ```
 
-El entorno actual ya puede ejecutar CPU: aunque la versión instalada lleva
-las librerías `+cu124`, `torch.cuda.is_available()` es falso y el checkpoint
-se carga con `--device cpu`. No es necesario reinstalar nada para validar el
-flujo. Si se quiere un entorno CPU separado en Windows, sin modificar `.venv`:
+El checkpoint también se puede cargar con `--device cpu`. Para usar un
+entorno CPU separado en Windows, crea `.venv-cpu`.
 
 ```powershell
 py -3.12 -m venv .venv-cpu
@@ -142,7 +145,4 @@ python -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://downl
 python main.py detect --input fruits_part1/train --output .artifacts/inference/predictions_cpu.json --weights .artifacts/inference/detector.pth --device cpu
 ```
 
-La inferencia medida en este portátil tarda aproximadamente 35–40 segundos
-por imagen; por eso los cuatro folds y varios experimentos de épocas deben
-ejecutarse como trabajos largos. No se deben usar las imágenes de test para
-elegir umbral, épocas o pesos.
+Usa las imágenes de validación para elegir el umbral, las épocas y los pesos.

@@ -144,6 +144,7 @@ class DetectCommandContractTests(unittest.TestCase):
                 ]})
             )
             output = Path(temporary_directory) / "predictions.json"
+            subset_output = Path(temporary_directory) / "validation.json"
 
             with (
                 patch.object(main, "load_detector", return_value=Detector()),
@@ -155,8 +156,13 @@ class DetectCommandContractTests(unittest.TestCase):
                     "detect", "--input", str(input_dir), "--output", str(output),
                     "--weights", "local-detector.pth", "--device", "cpu",
                 ])
+                main.main([
+                    "detect", "--input", str(input_dir), "--output", str(subset_output),
+                    "--weights", "local-detector.pth", "--device", "cpu", "--image-ids", "99",
+                ])
 
             predictions = json.loads(output.read_text())
+            selected = json.loads(subset_output.read_text())
 
         self.assertEqual(
             predictions,
@@ -167,6 +173,7 @@ class DetectCommandContractTests(unittest.TestCase):
                  "segmentation": {"size": [2, 3], "counts": "0120O0"}},
             ],
         )
+        self.assertEqual(selected, [predictions[1]])
 
     def test_detect_rejects_background_as_prediction_category(self):
         """La salida COCO no puede usar la categoría de fondo como detección."""
@@ -454,7 +461,7 @@ class DetectCommandContractTests(unittest.TestCase):
 
         load_detector.assert_called_once_with(Path("local-detector.pth"), "cuda")
         write_predictions.assert_called_once_with(
-            Path("input"), Path("predictions.json"), detector, "cuda"
+            Path("input"), Path("predictions.json"), detector, "cuda", image_ids=None
         )
 
 

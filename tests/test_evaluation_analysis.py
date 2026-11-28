@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+from pycocotools import mask as mask_utils
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -20,6 +21,14 @@ from analysis.run_issue6_analysis import aggregate
 
 
 class EvaluationAnalysisTests(unittest.TestCase):
+    def test_coco_rle_round_trips_through_json_and_the_official_decoder(self):
+        mask = np.zeros((3, 512), dtype=np.uint8)
+        mask[0, 18:28] = 1
+
+        segmentation = json.loads(json.dumps(coco_rle(mask)))
+
+        np.testing.assert_array_equal(mask_utils.decode(segmentation), mask)
+
     def test_filter_predictions_keeps_scores_at_or_above_threshold(self):
         predictions = [
             {"image_id": 1, "score": 0.5},
@@ -44,6 +53,12 @@ class EvaluationAnalysisTests(unittest.TestCase):
         second = coco_rle(np.array([[1, 0, 0], [0, 1, 1], [0, 0, 0]], dtype=np.uint8))
 
         self.assertEqual(mask_iou(first, second), 0.5)
+
+    def test_mask_iou_preserves_the_first_background_runs(self):
+        first = {"size": [1, 5], "counts": "121O"}
+        second = {"size": [1, 5], "counts": "2110"}
+
+        self.assertAlmostEqual(mask_iou(first, second), 2 / 3)
 
     def test_issue6_aggregate_reports_mean_and_population_std(self):
         result = aggregate({
