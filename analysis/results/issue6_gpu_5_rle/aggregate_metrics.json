@@ -1,0 +1,233 @@
+{
+  "0.05": {
+    "AP": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "AP50": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "AP75": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "AP_agnostic": {
+      "mean": 0.1397308976837968,
+      "std": 0.05368673273846265,
+      "folds": 4
+    },
+    "AP_apple": {
+      "mean": null,
+      "std": null,
+      "folds": 4
+    },
+    "AP_large": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "AP_lemon": {
+      "mean": null,
+      "std": null,
+      "folds": 4
+    },
+    "AP_medium": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "AP_orange": {
+      "mean": null,
+      "std": null,
+      "folds": 4
+    },
+    "AP_pear": {
+      "mean": null,
+      "std": null,
+      "folds": 4
+    },
+    "AP_small": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "accuracy": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "detections": {
+      "mean": 6713.75,
+      "std": 1344.15872853618,
+      "folds": 4
+    },
+    "fruits": {
+      "mean": 2769.0,
+      "std": 446.7633601807561,
+      "folds": 4
+    },
+    "images": {
+      "mean": 50.0,
+      "std": 0.0,
+      "folds": 4
+    }
+  },
+  "0.25": {
+    "AP": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "AP50": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "AP75": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "AP_agnostic": {
+      "mean": 0.13731466329201486,
+      "std": 0.052234541688019255,
+      "folds": 4
+    },
+    "AP_apple": {
+      "mean": null,
+      "std": null,
+      "folds": 4
+    },
+    "AP_large": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "AP_lemon": {
+      "mean": null,
+      "std": null,
+      "folds": 4
+    },
+    "AP_medium": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "AP_orange": {
+      "mean": null,
+      "std": null,
+      "folds": 4
+    },
+    "AP_pear": {
+      "mean": null,
+      "std": null,
+      "folds": 4
+    },
+    "AP_small": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "accuracy": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "detections": {
+      "mean": 2305.25,
+      "std": 320.6745819362676,
+      "folds": 4
+    },
+    "fruits": {
+      "mean": 2769.0,
+      "std": 446.7633601807561,
+      "folds": 4
+    },
+    "images": {
+      "mean": 50.0,
+      "std": 0.0,
+      "folds": 4
+    }
+  },
+  "0.5": {
+    "AP": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "AP50": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "AP75": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "AP_agnostic": {
+      "mean": 0.1308576012931152,
+      "std": 0.05056890603048966,
+      "folds": 4
+    },
+    "AP_apple": {
+      "mean": null,
+      "std": null,
+      "folds": 4
+    },
+    "AP_large": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "AP_lemon": {
+      "mean": null,
+      "std": null,
+      "folds": 4
+    },
+    "AP_medium": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "AP_orange": {
+      "mean": null,
+      "std": null,
+      "folds": 4
+    },
+    "AP_pear": {
+      "mean": null,
+      "std": null,
+      "folds": 4
+    },
+    "AP_small": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "accuracy": {
+      "mean": 0.0,
+      "std": 0.0,
+      "folds": 4
+    },
+    "detections": {
+      "mean": 1271.25,
+      "std": 303.0646589426091,
+      "folds": 4
+    },
+    "fruits": {
+      "mean": 2769.0,
+      "std": 446.7633601807561,
+      "folds": 4
+    },
+    "images": {
+      "mean": 50.0,
+      "std": 0.0,
+      "folds": 4
+    }
+  }
+}
