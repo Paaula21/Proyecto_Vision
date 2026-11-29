@@ -4,9 +4,8 @@ __pycache__/
 .scratch/
 .artifacts/
 
-# Las imágenes de entrenamiento se versionan; otros conjuntos quedan locales.
+# Las imágenes del dataset se descargan del Campus Virtual y se guardan en local.
 fruits_part1/**/images/
-!fruits_part1/train/images/
 fruits_part1/**/*.zip
 
 # Salidas generadas del split: se regeneran con splits/make_split.py y se
