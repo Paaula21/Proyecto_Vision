@@ -13,3 +13,9 @@ fruits_part1/**/*.zip
 splits/fold_*/
 splits/folds.json
 splits/checks.json
+
+# Datos y copias auxiliares locales de g3
+/dataset_parts/
+/frutas_validación/
+/frutas_validación.zip
+/issue6-code.tar.gz
