@@ -108,3 +108,119 @@ Para generar nuevas predicciones con este checkpoint, indica explícitamente
 `--weights .artifacts/training/fold_0_10ep/detector.pth` a `main.py detect`.
 Las predicciones incluidas se generaron con la corrección de RLE de la PR #24,
 ya integrada en `main`.
+
+## Validación principal con las 200 fotos del profesor
+
+Las fotos anotadas del profesor están en `fruits_part1/train/images`. Los
+dos checkpoints entrenados con `--all-data` ya vieron estas fotos. Para
+validar con ellas, el flujo reserva un árbol completo, entrena las dos
+recetas en los otros tres y aplica la foto completa y la misma fusión de
+recortes a los mismos ID reservados. Repite el proceso con los cuatro
+árboles. La métrica principal es AP de máscara agnóstico a especie,
+porque el árbol reservado también es la única fuente de su especie en
+estas 200 fotos.
+
+```bash
+python splits/make_split.py
+python -m analysis.validacion_profesor --train --device cuda \
+  --output .artifacts/validacion_profesor
+```
+
+En Colab, usa el [cuaderno de validación](colab_vision/g3_validacion_profesor.ipynb) con el ZIP de código de la misma ejecución.
+
+Por defecto se entrenan cinco épocas por receta y árbol. El informe
+`comparacion_profesor.json` contiene métricas por árbol y la media de AP
+agnóstico. Para una prueba corta puede usarse `--folds 0`; sus métricas
+solo describen el árbol de manzana. Los refuerzos generados con IA quedan
+como material auxiliar de inspección, fuera de este informe. El test
+oficial de ranking se ejecuta en el conjunto oculto del profesor.
+
+## Validación auxiliar con otras imágenes
+
+La [investigación de mejoras](analysis/investigacion_mejoras.md) explica qué
+medir y qué experimentos priorizar. El flujo de validación reutiliza el evaluador
+del Starter Kit y los dos pesos de Colab.
+
+1. Preparar las fotos a 1280 × 960 y generar un manifiesto con un ID estable por
+   foto. El ZIP de origen se conserva.
+
+   ```bash
+   python -m analysis.validacion_externa prepare \
+     --zip 'frutas_validación.zip' --output .artifacts/validacion_externa
+   ```
+
+2. Anotar primero `piloto.zip` en CVAT con las clases `orange`, `apple`, `pear`
+   y `lemon`. Marcar cada fruta en una sola instancia de máscara, con todas sus
+   partes visibles y sin hojas ni tallos. Revisar también las frutas cortadas
+   por la imagen y los fragmentos. Exportar como COCO, extraer el JSON y pasarlo
+   al importador. El importador recalcula área, caja y `iscrowd` en píxeles de
+   evaluación. Para el lote completo, usar todas las PNG de `images/` y quitar
+   `--pilot` al importar. La exportación debe contener exactamente las fotos de
+   ese lote.
+
+   ```bash
+   python -m analysis.validacion_externa import-coco \
+     --dataset .artifacts/validacion_externa \
+     --coco /ruta/instances_default.json --pilot
+   ```
+
+3. Completar `manifest.csv`. Poner `reviewed=1` después de revisar las máscaras
+   de cada foto. Para el lote externo, usar el mismo `tree_id` en todas las
+   vistas de un árbol, anotar la sesión cuando se conozca y poner
+   `independent=1` al confirmar que ese árbol es distinto de los de
+   entrenamiento. Los nombres de archivo del detector son neutrales. La
+   columna `source` permite localizar el original.
+
+4. Ejecutar desde la raíz del código en Colab con GPU. Usar las carpetas
+   `g3_960_a16_ep5` y `g3_960_a16_recortes_ep5` del Drive, con su
+   `config.json` junto a cada `detector.pth`. Para comprobar primero el piloto,
+   añadir `--pilot`. Para incluir el experimento que conserva las detecciones
+   pequeñas de la foto completa, añadir `--compare-union`.
+
+   ```bash
+   runs="/content/drive/MyDrive/colab_vision/resultados"
+   python -m analysis.validacion_externa compare --device cuda \
+     --dataset .artifacts/validacion_externa \
+     --completo "$runs/g3_960_a16_ep5/detector.pth" \
+     --mixto "$runs/g3_960_a16_recortes_ep5/detector.pth" \
+     --output .artifacts/comparacion_externa
+   ```
+
+   `comparacion.json` incluye el AP para las mismas fotos, un diagnóstico de
+   errores sobre las 100 detecciones de mayor puntuación por imagen, métricas
+   por árbol, tiempo medido y memoria CUDA reservada. La estimación para 200
+   fotos debe verificarse en el hardware de entrega.
+
+El modo reproducible del piloto es `main.py detect --tiling legacy`.
+`--tiling union` añade la fusión alternativa. Cuando se elija una variante,
+empaquetar los pesos en `weights/detector.pth` con su `config.json`. Si gana
+una variante con recortes, añadir `weights/inference.json` con
+`{"tiling": "legacy"}` o `{"tiling": "union"}` para activar esa variante al
+ejecutar el comando oficial. Comprobar el paquete con `check_submission.py`.
+
+Cuando haya validación externa revisada, el entrenador de Colab en
+`colab_vision/team_g3_recortes/team_g3/train.py` admite
+`--epochs 12 --keep-epochs 5 8 12`. Los checkpoints se guardan en
+`checkpoints/epoch_NNN/` con su configuración y el estado del optimizador.
+
+## Comparar la fusión de fruta pequeña
+
+El [cuaderno de comparación](colab_vision/g3_comparar_fusion.ipynb) reutiliza
+los pesos de fotos completas de `g3_validacion_profesor_ep5`. Procesa una
+vez cada foto y sus cuatro recortes. La variante `preserve-small` añade
+las máscaras pequeñas de la foto completa a la misma supresión de
+duplicados de `legacy`. Ambos modos mantienen el filtro de recortes
+cubiertos por una máscara grande y el máximo de 300 detecciones.
+
+El informe `comparacion_fusion.json` elige la variante nueva si mejora
+el AP agnóstico medio en al menos 0,003, sube el AP de fruta pequeña y
+gana en tres de cuatro árboles. El último bloque prueba el detector con
+conexiones de Python bloqueadas y produce `entrega/team_g3.zip` si
+la prueba y la estimación de recursos en la T4 pasan. La estimación
+de tiempo extrapola una muestra de 10 imágenes al tamaño del test.
+
+## Resultados y cuadernos de g3
+
+Consulta el [registro de experimentos de g3](analysis/experimentos_g3.md)
+para ver resultados, decisiones y ubicación de los pesos en Drive.
+Genera los ZIP de código ejecutando `python colab_vision/empaquetar_codigo.py`.

@@ -84,15 +84,7 @@ def classify_errors(
     image_ids: list[int],
     iou_threshold: float = 0.5,
 ) -> dict[str, Any]:
-    """Classify prediction errors with a fast diagnostic overlap pass.
-
-    A prediction is a false positive when its best non-crowd ground-truth IoU
-    is below ``iou_threshold``. A matched prediction with the wrong category
-    is a classification error. Unmatched ground-truth objects are false
-    negatives. Matching uses bounding-box IoU to keep the diagnostic practical
-    on 1280x960 masks; official mask AP/AP75 and rendered images remain the
-    source of truth for segmentation quality.
-    """
+    """Classify prediction errors using deterministic mask-IoU matching."""
     from pycocotools import mask as mask_utils
 
     ground_truth = load_official_evaluator().load_gt(ground_truth_path)
@@ -122,7 +114,6 @@ def classify_errors(
         # metrics still score the complete validated prediction file.
         image_predictions = sorted(grouped.get(image_id, []), key=lambda item: -item["score"])[:100]
         gt_masks = [annotation["segmentation"] for annotation in annotations]
-        gt_boxes = [mask_utils.toBbox(mask) for mask in gt_masks]
         used_gt: set[int] = set()
         image_errors = {
             "false_positives": 0,
@@ -135,38 +126,19 @@ def classify_errors(
             "matched": 0,
         }
 
+        ious = mask_utils.iou(
+            [prediction["segmentation"] for prediction in image_predictions],
+            gt_masks,
+            [0] * len(gt_masks),
+        )
         for prediction_index, prediction in enumerate(image_predictions):
             if not gt_masks:
                 image_errors["false_positives"] += 1
                 if prediction["score"] >= 0.75:
                     image_errors["high_confidence_false_positives"] += 1
                 continue
-            prediction_mask = prediction["segmentation"]
-            px, py, pw, ph = mask_utils.toBbox(prediction_mask)
-            candidates = []
-            for index, (gx, gy, gw, gh) in enumerate(gt_boxes):
-                if px < gx + gw and gx < px + pw and py < gy + gh and gy < py + ph:
-                    candidates.append(index)
-            if not candidates:
-                image_errors["false_positives"] += 1
-                if prediction["score"] >= 0.75:
-                    image_errors["high_confidence_false_positives"] += 1
-                continue
-            # Mask IoU is expensive at 1280x960. The highest bbox-IoU
-            # candidates contain the only plausible mask matches; keep a
-            # small deterministic shortlist for this diagnostic pass. The
-            # official AP remains the source of truth for final scoring.
-            def bbox_iou(index: int) -> float:
-                gx, gy, gw, gh = gt_boxes[index]
-                ix0, iy0 = max(px, gx), max(py, gy)
-                ix1, iy1 = min(px + pw, gx + gw), min(py + ph, gy + gh)
-                intersection = max(0.0, ix1 - ix0) * max(0.0, iy1 - iy0)
-                union = pw * ph + gw * gh - intersection
-                return intersection / union if union else 0.0
-
-            candidates = [max(candidates, key=bbox_iou)]
-            best_gt = candidates[0]
-            best_iou = bbox_iou(best_gt)
+            candidates = [(float(ious[prediction_index, index]), index) for index in range(len(gt_masks)) if index not in used_gt]
+            best_iou, best_gt = max(candidates, default=(0.0, -1))
             if best_iou < iou_threshold or best_gt in used_gt:
                 image_errors["false_positives"] += 1
                 if prediction["score"] >= 0.75:
