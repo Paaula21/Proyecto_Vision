@@ -19,7 +19,12 @@ BUNDLES = {
         *EXPERIMENTS, "analysis/preparar_entrega_fusion.py", "Startert Kit/check_submission.py",
     ),
     "g3_diagnostico_etapas_codigo.zip": (*EXPERIMENTS, "analysis/diagnosticar_etapas.py"),
+    "g3_diagnostico_cajas_gt_codigo.zip": (*EXPERIMENTS, "analysis/diagnosticar_cajas_gt.py"),
     "g3_escala_tta_codigo.zip": (*EXPERIMENTS, "analysis/comparar_inferencia.py"),
+    "g3_comparar_epocas_reanudacion_v2.zip": (*EXPERIMENTS, "analysis/comparar_epocas.py"),
+    "g3_experimento_mejoras_codigo_v2.zip": (*EXPERIMENTS, "analysis/comparar_epocas.py", "analysis/calibrar_mascaras.py",
+        "analysis/experimento_mejoras.py"),
+    "g3_calibracion_mascaras_codigo.zip": (*EXPERIMENTS, "analysis/calibrar_mascaras.py"),
     "validacion_externa_colab.zip": (*COMMON, "analysis/validacion_externa.py"),
 }
 
@@ -41,7 +46,7 @@ def main():
                     if path.is_file() and path.suffix in {".md", ".py", ".txt"})
     for name, sources in BUNDLES.items():
         files = [ROOT / source for source in sources]
-        if name in ("validacion_profesor_colab.zip", "g3_comparar_fusion_codigo.zip"):
+        if name in ("validacion_profesor_colab.zip", "g3_comparar_fusion_codigo.zip", "g3_comparar_epocas_reanudacion_v2.zip", "g3_experimento_mejoras_codigo_v2.zip"):
             files.extend(trainer)
         archive(output, name, files)
     for name in ("team_g3.zip", "team_g3_recortes.zip"):

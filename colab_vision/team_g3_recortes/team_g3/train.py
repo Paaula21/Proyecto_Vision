@@ -38,6 +38,10 @@ def main():
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--keep-epochs", type=int, nargs="+", default=[],
                         help="Guarda pesos, configuración y optimizador en las épocas indicadas")
+    parser.add_argument("--resume-from", type=Path, help="Checkpoint anterior con optimizador")
+    parser.add_argument("--resume-history", type=Path, help="Historial del checkpoint anterior")
+    parser.add_argument("--save-resume-state", action="store_true",
+                        help="Conserva el optimizador en el checkpoint de cada época intermedia")
     parser.add_argument("--learning-rate", type=float, default=0.005)
     parser.add_argument("--min-size", type=int, default=960, help="Lado corto de la imagen dentro del detector")
     parser.add_argument("--small-anchors", action="store_true", help="Usa anclajes de 16 a 256 píxeles para frutas pequeñas")
@@ -58,6 +62,8 @@ def main():
         parser.error("Se solicitó CUDA, pero no hay una GPU CUDA disponible")
     if args.output.exists():
         parser.error("--output debe ser un directorio nuevo para no sobrescribir experimentos")
+    if bool(args.resume_from) != bool(args.resume_history):
+        parser.error("--resume-from requiere --resume-history y viceversa")
 
     if args.all_data:
         if args.allow_leaky_split:
@@ -92,7 +98,8 @@ def main():
         dataset = FruitDataset(args.data, train_ids, **dataset_options)
     loader = DataLoader(dataset, batch_size=1, shuffle=True, num_workers=0, collate_fn=collate_fn)
     device = torch.device(args.device)
-    # Los pesos preentrenados pueden descargarse durante el entrenamiento.
+    # TorchVision selects FrozenBatchNorm and freezes backbone stages when COCO weights are used.
+    # Recreate that parameter layout before restoring the saved optimizer.
     model = create_model(
         pretrained=True, min_size=args.min_size, small_anchors=args.small_anchors
     ).to(device)
@@ -127,15 +134,51 @@ def main():
             "crop_width_fraction": 0.55,
             "crop_height_fraction": 544 / 960,
         }
+    first_epoch = 1
+    history = {"device": args.device, "hardware": config["hardware"], "epochs": []}
+    preceding_time = 0
+    recovery = None
+    if args.resume_from:
+        saved = torch.load(args.resume_from, map_location="cpu", weights_only=True)
+        epoch = saved["epoch"]
+        if not 1 <= epoch < args.epochs or "optimizer_state_dict" not in saved:
+            parser.error("El checkpoint debe incluir el optimizador de una época anterior a la final")
+        previous_config = saved["config"]
+        if any(previous_config.get(key) != value for key, value in config.items()
+               if key not in {"hardware", "device", "torch_version", "torchvision_version"}):
+            parser.error("La configuración del checkpoint no coincide con esta trayectoria")
+        previous = json.loads(args.resume_history.read_text(encoding="utf-8"))["epochs"][:epoch]
+        if [entry["epoch"] for entry in previous] != list(range(1, epoch + 1)):
+            parser.error("El historial no cubre las épocas del checkpoint")
+        model.load_state_dict(saved["model_state_dict"])
+        optimizer.load_state_dict(saved["optimizer_state_dict"])
+        restore_rng = "torch_rng_state" in saved and (device.type == "cpu" or "cuda_rng_state" in saved)
+        if restore_rng:
+            torch.set_rng_state(saved["torch_rng_state"])
+            if device.type == "cuda":
+                torch.cuda.set_rng_state(saved["cuda_rng_state"], device)
+        else:
+            torch.manual_seed(args.seed + epoch)
+            if device.type == "cuda":
+                torch.cuda.manual_seed_all(args.seed + epoch)
+        recovery = {"from_epoch": epoch, "checkpoint_sha256": sha256(args.resume_from),
+                    "rng_restored": restore_rng, "fallback_seed": None if restore_rng else args.seed + epoch}
+        config = previous_config
+        history["epochs"] = previous
+        history["recovery"] = recovery
+        preceding_time = sum(entry["duration_seconds"] for entry in previous)
+        first_epoch = epoch + 1
+        del saved
     args.output.mkdir(parents=True)
     serialized_config = json.dumps(config, indent=2, ensure_ascii=False) + "\n"
     (args.output / "config.json").write_text(serialized_config, encoding="utf-8")
-    history = {"device": args.device, "hardware": config["hardware"], "epochs": []}
+    if recovery:
+        (args.output / "reanudacion.json").write_text(json.dumps(recovery, indent=2) + "\n", encoding="utf-8")
     if device.type == "cuda":
         torch.cuda.synchronize(device)
     training_started = time.perf_counter()
     "Entrena durante el número de épocas indicado"
-    for epoch in range(1, args.epochs + 1):
+    for epoch in range(first_epoch, args.epochs + 1):
         if args.mixed_crops:
             dataset.set_epoch(epoch)
         if device.type == "cuda":
@@ -166,16 +209,18 @@ def main():
                 )
         "Guarda los resultados"
         checkpoint = {"model_state_dict": model.state_dict(), "epoch": epoch, "config": config}
+        resumable = {**checkpoint, "optimizer_state_dict": optimizer.state_dict(),
+                     "torch_rng_state": torch.get_rng_state()}
+        if device.type == "cuda":
+            resumable["cuda_rng_state"] = torch.cuda.get_rng_state(device)
         temporary_weights = args.output / "detector.tmp"
-        torch.save(checkpoint, temporary_weights)
+        torch.save(resumable if args.save_resume_state and epoch < args.epochs else checkpoint, temporary_weights)
         temporary_weights.replace(args.output / "detector.pth")
         if epoch in args.keep_epochs:
             snapshot = args.output / "checkpoints" / f"epoch_{epoch:03d}"
             snapshot.mkdir(parents=True)
             (snapshot / "config.json").write_text(serialized_config, encoding="utf-8")
-            torch.save({
-                **checkpoint, "optimizer_state_dict": optimizer.state_dict(),
-            }, snapshot / "detector.tmp")
+            torch.save(resumable, snapshot / "detector.tmp")
             (snapshot / "detector.tmp").replace(snapshot / "detector.pth")
         if device.type == "cuda":
             torch.cuda.synchronize(device)
@@ -191,10 +236,12 @@ def main():
             "cuda_peak_reserved_bytes": torch.cuda.max_memory_reserved(device) if device.type == "cuda" else None,
         }
         history["epochs"].append(record)
-        history["elapsed_seconds"] = epoch_finished - training_started
-        (args.output / "training_history.json").write_text(
+        history["elapsed_seconds"] = preceding_time + epoch_finished - training_started
+        history_temp = args.output / "training_history.tmp"
+        history_temp.write_text(
             json.dumps(history, indent=2, allow_nan=False) + "\n", encoding="utf-8"
         )
+        history_temp.replace(args.output / "training_history.json")
         components = " | ".join(f"{name}: {value:.4f}" for name, value in record["loss_components"].items())
         print(f"Época {epoch} | {record['duration_seconds']:.1f} s | {components}", flush=True)
     print(f"Pesos guardados en: {args.output / 'detector.pth'}")
