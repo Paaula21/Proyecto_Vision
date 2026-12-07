@@ -1,0 +1,7 @@
+numpy==2.5.4
+pillow==12.3.0
+pycocotools==2.0.11
+# Necesario para obtener las versiones +cu124
+--extra-index-url https://download.pytorch.org/whl/cu124
+torch==2.6.0+cu124
+torchvision==0.21.0+cu124
