@@ -165,7 +165,7 @@ def profile_checkpoint(checkpoint, args, ids, output):
     return profile
 
 
-def build_training(args, metadata, dataset, output, pretrain, *, smoke=False):
+def build_training(args, metadata, dataset, output, pretrain, *, smoke=False, train_batches=1.0):
     from pytorch_lightning import Callback, seed_everything
     from rfdetr.config import RFDETRSegSmallConfig, SegmentationTrainConfig
     from rfdetr.training import RFDETRDataModule, RFDETRModelModule, RFDETREMACallback, build_trainer
@@ -242,7 +242,7 @@ def build_training(args, metadata, dataset, output, pretrain, *, smoke=False):
         max_time=timedelta(minutes=args.minutes_per_fold),
         limit_val_batches=0, num_sanity_val_steps=0, logger=False,
         enable_progress_bar=False, enable_checkpointing=False,
-        limit_train_batches=1 if smoke else 1.0,
+        limit_train_batches=1 if smoke else train_batches,
         max_epochs=1 if smoke else args.epochs,
     )
     return trainer, module, data_module, progress

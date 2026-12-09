@@ -99,6 +99,7 @@ def main():
     output = ROOT / '.artifacts/rfdetr_final_200'
     output.mkdir(parents=True, exist_ok=True)
     paths = [*SOURCES, 'analysis/piloto_rfdetr.py', 'analysis/entrenar_final_rfdetr.py',
+             'analysis/recortes_entrenamiento_rfdetr.py',
              'src/rfdetr_inference.py', 'colab_vision/rfdetr_entrega_main.py',
              'analysis/entrenamiento_final_rfdetr.md', 'tests/test_final_rfdetr.py']
     checksums = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in paths}

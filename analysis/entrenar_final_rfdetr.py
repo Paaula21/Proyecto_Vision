@@ -54,7 +54,7 @@ def dataset_metadata(data, *, expected_images=200, expected_checksum=ANNOTATIONS
             'metrics_role': 'training_only'}
 
 
-def prepare_all_data(data, destination, metadata):
+def prepare_all_data(data, destination, metadata, *, mixed_crops=False):
     destination.mkdir(parents=True, exist_ok=True)
     train = destination / 'train'
     train.mkdir(exist_ok=True)
@@ -67,6 +67,9 @@ def prepare_all_data(data, destination, metadata):
                 raise ValueError(f'Enlace de datos incompatible: {link}')
         else:
             link.symlink_to(source)
+    if mixed_crops:
+        from analysis.recortes_entrenamiento_rfdetr import add_training_crops
+        add_training_crops(data, train, raw)
     write_json(train / '_annotations.coco.json', raw)
     # RF-DETR construye también este lector, aunque no ejecutamos validación.
     # Es un alias explícito de train, nunca un conjunto de evaluación independiente.
@@ -112,7 +115,9 @@ def train_all(args, metadata, *, smoke=False):
     del initial
     release()
     # args.epochs=20 conserva el calendario del piloto. Se detiene por callback al completar 10.
-    trainer, module, data_module, progress = build_training(args, metadata, args.dataset, output, pretrain)
+    train_batches = len(metadata['train_ids']) if metadata.get('mixed_crops') else 1.0
+    trainer, module, data_module, progress = build_training(
+        args, metadata, args.dataset, output, pretrain, train_batches=train_batches)
     history_path = output / 'historial.json'
 
     class RecordAndStop(Callback):
@@ -312,12 +317,18 @@ def report_and_package(args, metadata, checkpoint, protocol):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('train', 'report'))
-    for name in ('data', 'output', 'dataset', 'code-archive'):
+    for name in ('data', 'output', 'dataset'):
         parser.add_argument('--'+name, type=Path, required=True)
+    parser.add_argument('--code-archive', type=Path)
     parser.add_argument('--minutes-per-fold', type=float, default=65)
+    parser.add_argument('--mixed-crops', action='store_true', help='Entrena con una foto completa y un recorte 3×3 por original')
     parser.add_argument('--device', choices=('cuda', 'cpu'), default='cuda')
     args = parser.parse_args()
     args.resolution, args.epochs = 768, 20
+    if args.mixed_crops and args.action != 'train':
+        parser.error('El informe antiguo solo se aplica al modelo de fotos completas')
+    if args.code_archive is None and not args.mixed_crops:
+        parser.error('La receta original requiere --code-archive')
     if args.minutes_per_fold <= 0:
         parser.error('El presupuesto debe ser positivo')
     if args.device == 'cuda' and not torch.cuda.is_available():
@@ -327,11 +338,19 @@ def main():
     if importlib.metadata.version('rfdetr') != VERSION:
         parser.error(f'Se requiere rfdetr[train]=={VERSION}')
     metadata = dataset_metadata(args.data)
+    if args.mixed_crops:
+        metadata['mixed_crops'] = True
     args.output.mkdir(parents=True, exist_ok=True)
     protocol = {'version': 1, 'purpose': 'final_training_all_200', 'metadata': metadata,
                 'target_epoch': 10, 'scheduler_epochs': 20, 'resolution': 768, 'seed': 42,
                 'torch': str(torch.__version__), 'torchvision': str(torchvision.__version__), 'rfdetr': VERSION,
-                'minutes_budget': args.minutes_per_fold, 'code_archive_sha256': sha256(args.code_archive)}
+                'minutes_budget': args.minutes_per_fold}
+    if args.code_archive is not None:
+        protocol['code_archive_sha256'] = sha256(args.code_archive)
+    if args.mixed_crops:
+        sources = ('analysis/entrenar_final_rfdetr.py', 'analysis/piloto_rfdetr.py',
+                   'analysis/recortes_entrenamiento_rfdetr.py', 'src/rfdetr_inference.py')
+        protocol['source_sha256'] = {name: sha256(ROOT / name) for name in sources}
     protocol_path = args.output / 'protocolo_final.json'
     if protocol_path.is_file() and load_json(protocol_path) != protocol:
         raise ValueError('Cambió el código, runtime o protocolo: conserva la salida y usa otra carpeta')
@@ -340,7 +359,7 @@ def main():
             raise ValueError('La carpeta nueva de salida debe estar vacía')
         write_json(protocol_path, protocol)
     if args.action == 'train':
-        prepare_all_data(args.data, args.dataset, metadata)
+        prepare_all_data(args.data, args.dataset, metadata, mixed_crops=args.mixed_crops)
         train_all(args, metadata)
     else:
         marker = args.output / 'training/entrenamiento_completo.json'
