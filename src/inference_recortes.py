@@ -53,6 +53,19 @@ def suppress_duplicates(predictions, threshold=0.55, limit=300):
     return kept
 
 
+def suppress_border_fragments(predictions, border_weight=0.8, threshold=0.55, limit=300):
+    """Prioriza máscaras completas al elegir entre duplicados y conserva sus scores."""
+    if not 0 < border_weight <= 1:
+        raise ValueError('border_weight debe estar entre 0 y 1')
+    ranked = [dict(item, score=item['score'] *
+                   (border_weight if item['touches_internal_border'] else 1.0),
+                   original_score=item['score']) for item in predictions]
+    selected = suppress_duplicates(ranked, threshold=threshold, limit=limit)
+    return [{key: value for key, value in item.items()
+             if key not in ('touches_internal_border', 'view', 'original_score')} |
+            {'score': item['original_score']} for item in selected]
+
+
 def area_fusion_candidates(full_predictions, tiled_predictions, area_cutoff=AREA_CUTOFF, *, keep_small_full=False):
     full_with_area = [(item, mask_utils.area(item["segmentation"])) for item in full_predictions]
     large = [item for item, area in full_with_area if area >= area_cutoff]

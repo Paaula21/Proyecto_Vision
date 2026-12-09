@@ -1,0 +1,7 @@
+{
+  "resolution": 768,
+  "views": "full_plus_nine_tiles",
+  "border_weight": 0.8,
+  "soft_fusion": true,
+  "consensus": true
+}
