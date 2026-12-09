@@ -1,0 +1,33 @@
+{
+  "AP": 0.337058523513629,
+  "AP50": 0.5815641228926517,
+  "AP75": 0.3239256257304965,
+  "AP_orange": 0.30550777813463836,
+  "AP_apple": 0.44607660655604336,
+  "AP_pear": 0.2945828910206412,
+  "AP_lemon": 0.3020668183431932,
+  "AP_agnostic": 0.3449101340349854,
+  "accuracy": 0.9882700655767988,
+  "AP_small": 0.2602385896340388,
+  "AP_medium": 0.8252872284767095,
+  "AP_large": 0.9888613861386139,
+  "images": 200,
+  "detections": 36868,
+  "fruits": 11076,
+  "time_seconds": 293.5936413119998,
+  "dataset_role": "diagnostico_sobre_entrenamiento",
+  "warnings": [],
+  "epoch": 10,
+  "peak_cuda_reserved_bytes": 815792128,
+  "checkpoint_sha256": "e3b483efa2b8eb41dad45eb1f58ce522fad4e88923521fe9140ee6e9490b9d96",
+  "gpu": "Tesla T4",
+  "torch_version": "2.14.1+cu130",
+  "annotations_sha256": "1708cfdd5c9e1f59bfec4df780e3660fc7f4913b6e9ab51a2e66d1e99320e67a",
+  "recipe": {
+    "grid": true,
+    "border_weight": 0.8,
+    "soft_fusion": true,
+    "dense_grid": false,
+    "consensus": true
+  }
+}
