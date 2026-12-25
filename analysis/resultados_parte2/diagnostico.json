@@ -1,0 +1,288 @@
+{
+  "split": {
+    "train_ids": {
+      "images": 150,
+      "annotations": [
+        3363,
+        0,
+        4214,
+        3807
+      ]
+    },
+    "val_ids": {
+      "images": 50,
+      "annotations": [
+        0,
+        4618,
+        0,
+        0
+      ]
+    }
+  },
+  "seq_01": {
+    "gt": {
+      "tracks": 457,
+      "unsupported": 0,
+      "mixed": 126,
+      "switches": 186,
+      "represented": 193,
+      "missing": 1,
+      "extra": 264,
+      "fragmented": 169,
+      "touched": 194,
+      "max_fragments": 17,
+      "oracle": 408
+    },
+    "0.5": {
+      "tracks": 533,
+      "unsupported": 106,
+      "mixed": 58,
+      "switches": 71,
+      "represented": 158,
+      "missing": 36,
+      "extra": 269,
+      "fragmented": 130,
+      "touched": 167,
+      "max_fragments": 9,
+      "oracle": 213,
+      "labels": [
+        729,
+        0,
+        52,
+        2054
+      ],
+      "unmatched": {
+        "partial": 1425,
+        "competition": 1178,
+        "no_overlap": 799
+      },
+      "no_overlap_tracks": 39
+    },
+    "0.3": {
+      "tracks": 533,
+      "unsupported": 53,
+      "mixed": 84,
+      "switches": 109,
+      "represented": 165,
+      "missing": 29,
+      "extra": 315,
+      "fragmented": 145,
+      "touched": 174,
+      "max_fragments": 11,
+      "oracle": 241,
+      "labels": [
+        909,
+        0,
+        79,
+        2683
+      ],
+      "unmatched": {
+        "competition": 1377,
+        "no_overlap": 799,
+        "partial": 390
+      },
+      "no_overlap_tracks": 39
+    }
+  },
+  "seq_02": {
+    "gt": {
+      "tracks": 954,
+      "unsupported": 0,
+      "mixed": 570,
+      "switches": 1200,
+      "represented": 181,
+      "missing": 0,
+      "extra": 773,
+      "fragmented": 181,
+      "touched": 181,
+      "max_fragments": 25,
+      "oracle": 798
+    },
+    "0.5": {
+      "tracks": 558,
+      "unsupported": 96,
+      "mixed": 173,
+      "switches": 267,
+      "represented": 170,
+      "missing": 11,
+      "extra": 292,
+      "fragmented": 165,
+      "touched": 178,
+      "max_fragments": 10,
+      "oracle": 294,
+      "labels": [
+        3337,
+        0,
+        0,
+        0
+      ],
+      "unmatched": {
+        "partial": 1999,
+        "no_overlap": 412,
+        "competition": 91
+      },
+      "no_overlap_tracks": 22
+    },
+    "0.3": {
+      "tracks": 558,
+      "unsupported": 34,
+      "mixed": 286,
+      "switches": 529,
+      "represented": 175,
+      "missing": 6,
+      "extra": 349,
+      "fragmented": 174,
+      "touched": 179,
+      "max_fragments": 13,
+      "oracle": 396,
+      "labels": [
+        4541,
+        0,
+        1,
+        1
+      ],
+      "unmatched": {
+        "no_overlap": 412,
+        "partial": 578,
+        "competition": 306
+      },
+      "no_overlap_tracks": 22
+    }
+  },
+  "seq_03": {
+    "gt": {
+      "tracks": 364,
+      "unsupported": 0,
+      "mixed": 116,
+      "switches": 187,
+      "represented": 206,
+      "missing": 6,
+      "extra": 158,
+      "fragmented": 140,
+      "touched": 208,
+      "max_fragments": 11,
+      "oracle": 340
+    },
+    "0.5": {
+      "tracks": 298,
+      "unsupported": 51,
+      "mixed": 35,
+      "switches": 38,
+      "represented": 164,
+      "missing": 48,
+      "extra": 83,
+      "fragmented": 81,
+      "touched": 165,
+      "max_fragments": 5,
+      "oracle": 209,
+      "labels": [
+        3514,
+        0,
+        0,
+        1
+      ],
+      "unmatched": {
+        "partial": 1403,
+        "no_overlap": 263,
+        "competition": 51
+      },
+      "no_overlap_tracks": 11
+    },
+    "0.3": {
+      "tracks": 298,
+      "unsupported": 21,
+      "mixed": 57,
+      "switches": 70,
+      "represented": 172,
+      "missing": 40,
+      "extra": 105,
+      "fragmented": 101,
+      "touched": 174,
+      "max_fragments": 6,
+      "oracle": 226,
+      "labels": [
+        4401,
+        0,
+        0,
+        6
+      ],
+      "unmatched": {
+        "no_overlap": 263,
+        "competition": 163,
+        "partial": 399
+      },
+      "no_overlap_tracks": 11
+    }
+  },
+  "seq_04": {
+    "gt": {
+      "tracks": 938,
+      "unsupported": 0,
+      "mixed": 654,
+      "switches": 1536,
+      "represented": 157,
+      "missing": 0,
+      "extra": 781,
+      "fragmented": 157,
+      "touched": 157,
+      "max_fragments": 29,
+      "oracle": 729
+    },
+    "0.5": {
+      "tracks": 660,
+      "unsupported": 144,
+      "mixed": 188,
+      "switches": 268,
+      "represented": 142,
+      "missing": 15,
+      "extra": 374,
+      "fragmented": 139,
+      "touched": 148,
+      "max_fragments": 17,
+      "oracle": 211,
+      "labels": [
+        163,
+        0,
+        894,
+        899
+      ],
+      "unmatched": {
+        "no_overlap": 1111,
+        "competition": 991,
+        "partial": 1508
+      },
+      "no_overlap_tracks": 44
+    },
+    "0.3": {
+      "tracks": 660,
+      "unsupported": 77,
+      "mixed": 295,
+      "switches": 478,
+      "represented": 145,
+      "missing": 12,
+      "extra": 438,
+      "fragmented": 148,
+      "touched": 151,
+      "max_fragments": 20,
+      "oracle": 288,
+      "labels": [
+        248,
+        0,
+        1188,
+        1244
+      ],
+      "unmatched": {
+        "no_overlap": 1111,
+        "competition": 1263,
+        "partial": 512
+      },
+      "no_overlap_tracks": 44
+    }
+  },
+  "seq_02_raw_labels": [
+    10713,
+    0,
+    2146,
+    2548
+  ]
+}

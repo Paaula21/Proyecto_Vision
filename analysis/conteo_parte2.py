@@ -55,9 +55,10 @@ def forecast(track, n):
     return center, diameter
 
 
-def track_2d(frames):
+def track_2d(frames, *, return_indices=False):
     tracks = []
     active = []
+    indices = {}
     for n, frame in enumerate(frames):
         active = [t for t in active if n-t[-1][0] <= 3]
         centers, diameters = geometry(frame)
@@ -71,12 +72,18 @@ def track_2d(frames):
             for i, j in zip(rows, cols):
                 if j < len(frame) and cost[i,j] < 1.5:
                     active[i].append((n, centers[j], diameters[j]))
+                    if return_indices:
+                        indices[id(active[i])].append((n, int(j)))
                     used.add(j)
         for j in range(len(frame)):
             if j not in used:
                 track = [(n, centers[j], diameters[j])]
                 active.append(track)
                 tracks.append(track)
+                if return_indices:
+                    indices[id(track)] = [(n, j)]
+    if return_indices:
+        return [indices[id(t)] for t in tracks if len(t) >= 3]
     return [t for t in tracks if len(t) >= 3]
 
 
