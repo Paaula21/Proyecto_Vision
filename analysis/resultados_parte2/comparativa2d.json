@@ -1,0 +1,62 @@
+[
+  {
+    "seq": 1,
+    "real": 194,
+    "label": 4,
+    "margin": 0.5949,
+    "detections": 6237,
+    "peak_frame": 110,
+    "first": 46,
+    "last": 48,
+    "tracking_s": 0.054,
+    "maximo": 76,
+    "maximo_error": 0.6082474226804123,
+    "seguimiento2d": 533,
+    "seguimiento2d_error": 1.7474226804123711
+  },
+  {
+    "seq": 2,
+    "real": 181,
+    "label": 1,
+    "margin": 0.9953,
+    "detections": 5839,
+    "peak_frame": 56,
+    "first": 32,
+    "last": 28,
+    "tracking_s": 0.048,
+    "maximo": 64,
+    "maximo_error": 1.3535911602209945,
+    "seguimiento2d": 558,
+    "seguimiento2d_error": 4.082872928176796
+  },
+  {
+    "seq": 3,
+    "real": 212,
+    "label": 1,
+    "margin": 0.9988,
+    "detections": 5232,
+    "peak_frame": 25,
+    "first": 18,
+    "last": 39,
+    "tracking_s": 0.039,
+    "maximo": 52,
+    "maximo_error": 0.7547169811320755,
+    "seguimiento2d": 298,
+    "seguimiento2d_error": 0.4056603773584906
+  },
+  {
+    "seq": 4,
+    "real": 157,
+    "label": 3,
+    "margin": 0.5183,
+    "detections": 5566,
+    "peak_frame": 103,
+    "first": 29,
+    "last": 31,
+    "tracking_s": 0.053,
+    "maximo": 74,
+    "maximo_error": 0.5286624203821656,
+    "seguimiento2d": 660,
+    "seguimiento2d_error": 3.2038216560509554
+  }
+]
