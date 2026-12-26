@@ -158,7 +158,7 @@ def fuse_centers(cam, centers, groups, uv, times, tol, radius):
 
 
 def reconstruct(cam,frames,tracks, *, min_views=3, return_support=False,
-                radius=.035, joint=False, return_frames=False):
+                radius=.035, joint=False, return_frames=False, audit=None):
     """Filtra por vistas distintas después de la asignación global."""
     if min_views < 3:
         raise ValueError("Se requieren al menos tres vistas para generar candidatos")
@@ -168,6 +168,8 @@ def reconstruct(cam,frames,tracks, *, min_views=3, return_support=False,
     uv = (boxes[:,:2]+boxes[:,2:])/2
     tol = np.maximum(3.,.35*np.sqrt(np.prod(boxes[:,2:]-boxes[:,:2],axis=1)))
     candidates = seeds(cam,tracks,uv,times,tol,offsets)
+    if audit is not None:
+        audit.update(seeds=candidates, times=times, uv=uv, tol=tol)
     if not len(candidates):
         if return_frames:
             return candidates, np.zeros((0,len(frames)),bool)
@@ -202,6 +204,8 @@ def reconstruct(cam,frames,tracks, *, min_views=3, return_support=False,
             groups.append(good)
             used[good] = True
     centers = np.asarray(centers).reshape(-1,3)
+    if audit is not None:
+        audit["refined"] = centers.copy()
     if joint:
         centers = fuse_centers(cam,centers,groups,uv,times,tol,radius)
     # Asignación uno a uno por vista con opción explícita de ausencia.
@@ -215,6 +219,8 @@ def reconstruct(cam,frames,tracks, *, min_views=3, return_support=False,
             if b<hi-lo and cost[a,b]<1:
                 support[a].append(lo+b)
     keep = [i for i,s in enumerate(support) if len(s)>=min_views and len(pairs(cam.rays(uv[s],times[s])))]
+    if audit is not None:
+        audit.update(fused=centers, support=support, keep=keep)
     if return_frames:
         seen = np.zeros((len(keep),len(frames)),bool)
         for row,i in enumerate(keep):
