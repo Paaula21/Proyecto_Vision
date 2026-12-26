@@ -1,0 +1,58 @@
+[
+  {
+    "seq": 1,
+    "real": 194,
+    "label": 4,
+    "peak": 69,
+    "tracks": 476,
+    "count": 199,
+    "matched_5cm": 160,
+    "median_mm": 9.593601770902298,
+    "seconds": 0.671,
+    "peak_error": 0.6443298969072165,
+    "tracks_error": 1.4536082474226804,
+    "count_error": 0.02577319587628866
+  },
+  {
+    "seq": 2,
+    "real": 181,
+    "label": 2,
+    "peak": 100,
+    "tracks": 927,
+    "count": 220,
+    "matched_5cm": 161,
+    "median_mm": 9.925482745714703,
+    "seconds": 0.958,
+    "peak_error": 0.44751381215469616,
+    "tracks_error": 4.121546961325967,
+    "count_error": 0.2154696132596685
+  },
+  {
+    "seq": 3,
+    "real": 212,
+    "label": 1,
+    "peak": 74,
+    "tracks": 512,
+    "count": 199,
+    "matched_5cm": 154,
+    "median_mm": 12.06092917915553,
+    "seconds": 0.723,
+    "peak_error": 0.6509433962264151,
+    "tracks_error": 1.4150943396226414,
+    "count_error": 0.06132075471698113
+  },
+  {
+    "seq": 4,
+    "real": 157,
+    "label": 3,
+    "peak": 67,
+    "tracks": 589,
+    "count": 186,
+    "matched_5cm": 117,
+    "median_mm": 11.654250756521622,
+    "seconds": 0.634,
+    "peak_error": 0.5732484076433121,
+    "tracks_error": 2.751592356687898,
+    "count_error": 0.18471337579617833
+  }
+]
