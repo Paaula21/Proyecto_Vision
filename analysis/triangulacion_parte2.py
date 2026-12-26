@@ -158,7 +158,7 @@ def fuse_centers(cam, centers, groups, uv, times, tol, radius):
 
 
 def reconstruct(cam,frames,tracks, *, min_views=3, return_support=False,
-                radius=.035, joint=False):
+                radius=.035, joint=False, return_frames=False):
     """Filtra por vistas distintas después de la asignación global."""
     if min_views < 3:
         raise ValueError("Se requieren al menos tres vistas para generar candidatos")
@@ -169,6 +169,8 @@ def reconstruct(cam,frames,tracks, *, min_views=3, return_support=False,
     tol = np.maximum(3.,.35*np.sqrt(np.prod(boxes[:,2:]-boxes[:,:2],axis=1)))
     candidates = seeds(cam,tracks,uv,times,tol,offsets)
     if not len(candidates):
+        if return_frames:
+            return candidates, np.zeros((0,len(frames)),bool)
         return (candidates,np.zeros(0,dtype=int)) if return_support else candidates
     # Reunir evidencia de toda la vuelta para cada hipótesis.
     obs = np.full((len(candidates),len(frames)),-1,int)
@@ -213,6 +215,11 @@ def reconstruct(cam,frames,tracks, *, min_views=3, return_support=False,
             if b<hi-lo and cost[a,b]<1:
                 support[a].append(lo+b)
     keep = [i for i,s in enumerate(support) if len(s)>=min_views and len(pairs(cam.rays(uv[s],times[s])))]
+    if return_frames:
+        seen = np.zeros((len(keep),len(frames)),bool)
+        for row,i in enumerate(keep):
+            seen[row,times[support[i]]] = True
+        return centers[keep],seen
     if return_support:
         return centers[keep], np.array([len(support[i]) for i in keep],dtype=int)
     return centers[keep]
