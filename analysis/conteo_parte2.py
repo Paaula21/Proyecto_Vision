@@ -55,7 +55,7 @@ def forecast(track, n):
     return center, diameter
 
 
-def track_2d(frames, *, return_indices=False):
+def track_2d(frames, *, return_indices=False, min_length=3):
     tracks = []
     active = []
     indices = {}
@@ -83,8 +83,8 @@ def track_2d(frames, *, return_indices=False):
                 if return_indices:
                     indices[id(track)] = [(n, j)]
     if return_indices:
-        return [indices[id(t)] for t in tracks if len(t) >= 3]
-    return [t for t in tracks if len(t) >= 3]
+        return [indices[id(t)] for t in tracks if len(t) >= min_length]
+    return [t for t in tracks if len(t) >= min_length]
 
 
 def error(pred, truth):

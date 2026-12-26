@@ -24,7 +24,8 @@ def observations(seq):
             contours,_ = cv2.findContours(crop,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)
             (u,v),_ = cv2.minEnclosingCircle(np.concatenate(contours))
             cx,cy = x+u,y+v
-            frame.append(dict(box=[cx-w/2,cy-h/2,cx+w/2,cy+h/2]))
+            frame.append(dict(box=[cx-w/2,cy-h/2,cx+w/2,cy+h/2],
+                              score=p["score"],label=p["category_id"]))
         frames.append(frame)
     return frames
 
