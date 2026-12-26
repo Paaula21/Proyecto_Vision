@@ -1,0 +1,50 @@
+{
+ "categories": [
+  {
+   "id": 1,
+   "name": "orange"
+  },
+  {
+   "id": 2,
+   "name": "apple"
+  },
+  {
+   "id": 3,
+   "name": "pear"
+  },
+  {
+   "id": 4,
+   "name": "lemon"
+  }
+ ],
+ "sequences": [
+  {
+   "id": 1,
+   "folder": "seq_01",
+   "frames": 120,
+   "width": 1280,
+   "height": 960
+  },
+  {
+   "id": 2,
+   "folder": "seq_02",
+   "frames": 120,
+   "width": 1280,
+   "height": 960
+  },
+  {
+   "id": 3,
+   "folder": "seq_03",
+   "frames": 120,
+   "width": 1280,
+   "height": 960
+  },
+  {
+   "id": 4,
+   "folder": "seq_04",
+   "frames": 120,
+   "width": 1280,
+   "height": 960
+  }
+ ]
+}

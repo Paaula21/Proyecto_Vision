@@ -291,6 +291,7 @@ class DetectCommandContractTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temporary_directory:
             weights = Path(temporary_directory) / "detector.pth"
+            weights.touch()
             (weights.parent / "config.json").write_text(json.dumps(configuration))
             with patch.dict(sys.modules, {"torch": torch, "src.model": model}):
                 loaded = main.load_detector(weights, "cpu")
@@ -314,6 +315,7 @@ class DetectCommandContractTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temporary_directory:
             weights = Path(temporary_directory) / "detector.pth"
+            weights.touch()
             (weights.parent / "config.json").write_text(json.dumps(incompatible_configuration))
             with patch.dict(sys.modules, {"torch": torch, "src.model": model}):
                 with self.assertRaisesRegex(ValueError, "categorías"):
@@ -350,6 +352,7 @@ class DetectCommandContractTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temporary_directory:
             weights = Path(temporary_directory) / "detector.pth"
+            weights.touch()
             (weights.parent / "config.json").write_text(json.dumps(sidecar_configuration))
             with patch.dict(sys.modules, {"torch": torch, "src.model": model}):
                 with self.assertRaisesRegex(ValueError, "configuración"):
@@ -374,6 +377,7 @@ class DetectCommandContractTests(unittest.TestCase):
 
         self.assertEqual(stopped.exception.code, 2)
         self.assertIn("Se solicitó CUDA", errors.getvalue())
+
 
     def test_detect_forwards_cuda_to_the_detector_when_available(self):
         """El comando conserva CUDA cuando el dispositivo está disponible."""

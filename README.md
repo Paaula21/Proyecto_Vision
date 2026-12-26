@@ -1,3 +1,7 @@
+## Parte 2 · Conteo multivista
+
+[Guía de la parte 2](analysis/parte2.md) · Resultados, experimentos, ejecución de `main.py count`, pruebas y próximos pasos.
+
 # Preparación del entorno
 
 Instala Python 3.12 y ejecuta los comandos correspondientes desde la raíz del proyecto.
