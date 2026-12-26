@@ -130,7 +130,10 @@ def seeds(cam, tracks, uv, times, tol, offsets):
     return np.array(result).reshape(-1,3)
 
 
-def reconstruct(cam,frames,tracks):
+def reconstruct(cam,frames,tracks, *, min_views=3, return_support=False):
+    """Filtra por vistas distintas después de la asignación global."""
+    if min_views < 3:
+        raise ValueError("Se requieren al menos tres vistas para generar candidatos")
     offsets = np.cumsum([0]+list(map(len,frames)))
     times = np.repeat(np.arange(len(frames)),np.diff(offsets))
     boxes = np.array([d["box"] for frame in frames for d in frame]).reshape(-1,4)
@@ -138,7 +141,7 @@ def reconstruct(cam,frames,tracks):
     tol = np.maximum(3.,.35*np.sqrt(np.prod(boxes[:,2:]-boxes[:,:2],axis=1)))
     candidates = seeds(cam,tracks,uv,times,tol,offsets)
     if not len(candidates):
-        return candidates
+        return (candidates,np.zeros(0,dtype=int)) if return_support else candidates
     # Reunir evidencia de toda la vuelta para cada hipótesis.
     obs = np.full((len(candidates),len(frames)),-1,int)
     for n,(lo,hi) in enumerate(zip(offsets,offsets[1:])):
@@ -177,7 +180,10 @@ def reconstruct(cam,frames,tracks):
         for a,b in zip(i,j):
             if b<hi-lo and cost[a,b]<1:
                 support[a].append(lo+b)
-    return centers[[i for i,s in enumerate(support) if len(s)>=3 and len(pairs(cam.rays(uv[s],times[s])))]]
+    keep = [i for i,s in enumerate(support) if len(s)>=min_views and len(pairs(cam.rays(uv[s],times[s])))]
+    if return_support:
+        return centers[keep], np.array([len(support[i]) for i in keep],dtype=int)
+    return centers[keep]
 
 
 def run(source):
