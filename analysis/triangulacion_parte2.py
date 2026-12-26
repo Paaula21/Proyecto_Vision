@@ -130,7 +130,35 @@ def seeds(cam, tracks, uv, times, tol, offsets):
     return np.array(result).reshape(-1,3)
 
 
-def reconstruct(cam,frames,tracks, *, min_views=3, return_support=False):
+def fuse_centers(cam, centers, groups, uv, times, tol, radius):
+    """Fusiona centros refinados solo si un ajuste común explica ambos grupos."""
+    centers = np.asarray(centers).reshape(-1, 3)
+    if not len(centers):
+        return centers
+    active = np.ones(len(centers), bool)
+    neighbors = cKDTree(centers).query_pairs(radius)
+    for i,j in sorted(neighbors, key=lambda p: (np.linalg.norm(centers[p[0]]-centers[p[1]]), p)):
+        if not active[i] or not active[j] or np.linalg.norm(centers[i]-centers[j]) > radius:
+            continue
+        left, right = groups[i], groups[j]
+        if np.intersect1d(times[left], times[right]).size:
+            continue
+        ids = np.r_[left, right]
+        def residual(x):
+            return ((cam.project(x,times[ids])[0]-uv[ids])/tol[ids,None]).ravel()
+        start = (len(left)*centers[i]+len(right)*centers[j])/len(ids)
+        x = least_squares(residual,start,loss="soft_l1",max_nfev=12).x
+        p,z = cam.project(x,times[ids])
+        ok = (z>0)&(np.linalg.norm(p-uv[ids],axis=1)<tol[ids])
+        if min(ok[:len(left)].mean(),ok[len(left):].mean()) >= .8:
+            centers[i] = x
+            groups[i] = ids
+            active[j] = False
+    return centers[active]
+
+
+def reconstruct(cam,frames,tracks, *, min_views=3, return_support=False,
+                radius=.035, joint=False):
     """Filtra por vistas distintas después de la asignación global."""
     if min_views < 3:
         raise ValueError("Se requieren al menos tres vistas para generar candidatos")
@@ -153,13 +181,14 @@ def reconstruct(cam,frames,tracks, *, min_views=3, return_support=False):
         obs[good,n] = lo+j[good]
     used = np.zeros(len(uv),bool)
     centers = []
+    groups = []
     for k in np.argsort(-(obs>=0).sum(axis=1),kind="stable"):
         ids = obs[k,obs[k]>=0]
         free = ids[~used[ids]]
         if len(free)<3 or len(free)<.6*len(ids):
             continue
         # Evitar dos centros para fragmentos con reproyecciones casi idénticas.
-        if centers and np.min(np.linalg.norm(np.asarray(centers)-candidates[k],axis=1))<.035:
+        if not joint and centers and np.min(np.linalg.norm(np.asarray(centers)-candidates[k],axis=1))<radius:
             continue
         def residual(x):
             return ((cam.project(x,times[free])[0]-uv[free])/tol[free,None]).ravel()
@@ -168,8 +197,11 @@ def reconstruct(cam,frames,tracks, *, min_views=3, return_support=False):
         good = free[(z>0)&(np.linalg.norm(p-uv[free],axis=1)<tol[free])]
         if len(good)>=3 and len(pairs(cam.rays(uv[good],times[good]))):
             centers.append(x)
+            groups.append(good)
             used[good] = True
     centers = np.asarray(centers).reshape(-1,3)
+    if joint:
+        centers = fuse_centers(cam,centers,groups,uv,times,tol,radius)
     # Asignación uno a uno por vista con opción explícita de ausencia.
     support = [[] for _ in centers]
     for n,(lo,hi) in enumerate(zip(offsets,offsets[1:])):
