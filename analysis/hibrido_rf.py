@@ -33,10 +33,11 @@ def prepare(seq):
     print(sid,len(a),len(b),flush=True)
 
 
-def evidence(cam,points,data):
+def evidence(cam,points,data,*,return_frames=False):
     # Repartir todas las observaciones una sola vez entre los candidatos.
     support = np.zeros(len(points),int)
     quality = np.zeros(len(points))
+    seen = np.zeros((len(points),len(cam.t)),bool)
     for n in range(len(cam.t)):
         ids = np.flatnonzero(data["times"]==n)
         p,z = cam.project(points,n)
@@ -48,7 +49,10 @@ def evidence(cam,points,data):
         valid = cost[i,j]<1
         i,j = i[valid],j[valid]
         support[i] += 1
+        seen[i,n] = True
         quality[i] += data["score"][ids[j]]*(1-cost[i,j]**2)
+    if return_frames:
+        return support,quality,seen
     return support,quality
 
 
