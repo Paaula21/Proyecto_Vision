@@ -58,7 +58,7 @@ class Association:
         p,z = self.cam.project(x,self.t[ids])
         return np.where(z>0,np.linalg.norm(p-self.uv[ids],axis=-1)/self.tol[ids],np.inf)
 
-    def merge(self, fraction):
+    def merge(self, fraction, *, return_groups=False):
         centers = self.xyz.copy()
         groups = self.groups.copy()
         active = np.ones(len(centers),bool)
@@ -73,6 +73,8 @@ class Association:
             x = self.fit((centers[i]+centers[j])/2,ids)
             if min(np.mean(self.errors(x,g)<1) for g in (a,b))>=fraction:
                 groups[i],centers[i],active[j] = ids,x,False
+        if return_groups:
+            return centers[active], [groups[i] for i in np.flatnonzero(active)]
         return centers[active]
 
     def proposals(self):
@@ -102,7 +104,7 @@ class Association:
         ok = (self.errors(x[:,None],seeds)<1.25).sum(axis=1)>=3
         return [(p,seg[l],seg[r]) for p,l,r in zip(x[ok],left[ok],right[ok])]
 
-    def recover(self):
+    def recover(self, *, return_ids=False, include_near=False):
         candidates = []
         free = np.flatnonzero(self.free)
         for point,a,b in self.proposals():
@@ -110,7 +112,7 @@ class Association:
             x = self.fit(point,ids)
             if min(np.sum(self.errors(x,g)<1) for g in (a,b))<2:
                 continue
-            if np.min(np.linalg.norm(self.xyz-x,axis=1))<.055:
+            if not include_near and np.min(np.linalg.norm(self.xyz-x,axis=1))<.055:
                 continue
             err = self.errors(x,free)
             near = free[err<1]
@@ -126,16 +128,18 @@ class Association:
             if len(inliers)>=6 and min(len(np.intersect1d(g,inliers)) for g in (a,b))>=2:
                 candidates.append((len(inliers),np.median(e[e<1]),x,inliers))
         used = ~self.free.copy()
-        centers = list(self.xyz)
+        centers = [] if include_near else list(self.xyz)
         accepted = []
         for n,med,x,ids in sorted(candidates,key=lambda r:(-r[0],r[1])):
-            if used[ids].any() or np.min(np.linalg.norm(centers-x,axis=1))<.055:
+            if used[ids].any() or (centers and np.min(np.linalg.norm(centers-x,axis=1))<.055):
                 continue
             centers.append(x)
             used[ids] = True
             direction = self.d[ids]
             angle = np.degrees(np.arccos(np.clip(np.abs(direction@direction.T).min(),0,1)))
             accepted.append((x,n,med,np.median(self.score[ids]),angle))
+            if return_ids:
+                accepted[-1] += (ids,)
         return accepted
 
 
