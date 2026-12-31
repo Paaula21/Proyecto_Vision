@@ -1,8 +1,8 @@
 # Parte 2 · De las máscaras al recuento por árbol
 
-**Resultado integrado en `main.py count`** · 739 frutas estimadas frente a 744 reales. El error medio es **4,07 %** en los cuatro árboles de entrenamiento. La diferencia neta de cinco frutas esconde 13 de más y 18 de menos. La mayor desviación está en naranjas.
+**Resultado integrado en `main.py count`** · 739 frutas estimadas frente a 744 reales. El error medio en CPU es **4,07 %** y en la Tesla T4 con el ZIP original es **3,78 %** (fases 29 y 30) en los cuatro árboles de entrenamiento. En CPU hay 13 de más y 18 de menos. En CUDA hay 12 de más y 17 de menos. La mayor desviación está en naranjas.
 
-| Secuencia | Voto | Real | Predicción | Diferencia | Error |
+| Secuencia | Voto | Real | Predicción CPU | Diferencia | Error CPU |
 |---|---|---:|---:|---:|---:|
 | 01 | Limón | 194 | 194 | 0 | 0,00 % |
 | 02 | Manzana | 181 | 187 | +6 | 3,31 % |
@@ -100,7 +100,7 @@ python analysis/preparar_entrega_parte2.py
 - **Parte 1.** Dos ejecuciones de `detect` sobre `img_000001.jpg` devuelven 227 máscaras por ejecución. Se comprueban identificador, rango de puntuación, categoría, dimensiones 960 × 1280 y límite de 300. La primera preparación de la parte 2 falló por permisos de enlaces físicos en Windows. Se sustituyeron por copias y se verificó la presencia de las 480 imágenes.
 - **Parte 2.** [Ejecución completa en CPU](resultados_parte2/validacion_zip_cpu.json) desde las 480 imágenes, sin caché ni anotaciones. Las 16 filas coinciden exactamente con la referencia, incluidos los doce ceros. Al contrastar con counts.json se obtiene 4,06602047 %. El programa tardó 22.177,73 s (6 h 09 min 38 s, 46,20 s por imagen con carga y reconstrucción). La prueba de detect duró 179,50 s aparte. La medición de 34,07 s por imagen de la fase 4 tenía otro alcance y otra carga del equipo. No se puede atribuir la diferencia a la geometría.
 - **Reempaquetado.** Tras actualizar el README se compararon los ficheros con los de la ejecución completa. Los pesos y el código coinciden byte a byte salvo geometry.py, cuyo formato de texto cambió. Se verificaron tanto sus líneas normalizadas como la igualdad del árbol sintáctico de Python. El informe conserva ambas listas de huellas. Se repitieron 13 pruebas de interfaz y 5 de consistencia, todas correctas.
-- **Recursos.** PyTorch informa de que CUDA no está disponible en este equipo. El validador mide tiempo de pared por comando y, con CUDA, el pico reservado por PyTorch. Falta medir la GPU de evaluación. No extrapolar un tiempo de GPU desde CPU.
+- **Recursos.** PyTorch informa de que CUDA no está disponible en este equipo. El validador mide tiempo de pared por comando y, con CUDA, el pico reservado por PyTorch. La fase 29 mide la T4 de Colab. Falta medir la GPU de evaluación. No extrapolar un tiempo de GPU desde CPU.
 
 ### Fase 24 · Qué pasó con las 16 pérdidas del consenso
 
@@ -201,9 +201,47 @@ En los 24 casos se acierta la especie. Sumando los tiempos históricos de infere
 
 **Decisión.** Mantener 120 fotogramas. Con la mejor regla reducida, las parejas por vuelta completa de los cuatro árboles bajan de 647 a 624,5 o 554,7 de media entre desfases. Si la GPU no cumple el presupuesto, medir primero el procesamiento de recortes por lotes conservando las vistas. El modo de 60 imágenes solo merece reconsiderarse si las optimizaciones de inferencia no bastan.
 
+## Fase 29 · Validación CUDA en Colab
+
+**El ZIP de entrega da 3,77945639 % en la Tesla T4.** La referencia CPU era 4,06602047 %. Ambos cuentan 739 frutas, pero cambian las cuatro filas de la especie ganadora. Coinciden los doce ceros y los cuatro votos de especie. La mejora observada de 0,29 puntos procede de la reducción del error en naranja y pera, que compensa el aumento en limón y manzana. La suma de errores absolutos baja de 31 a 29.
+
+[Notebook](Validacion_G3_CUDA.ipynb) · [Informe original](resultados_parte2/cuda_t4/informe.json) · [Tiempos de las 480 imágenes](resultados_parte2/cuda_t4/fotogramas.csv) · [Entorno](resultados_parte2/cuda_t4/entorno.txt)
+
+| Árbol | Real | CPU | CUDA del ZIP | Error CUDA | Detector s/imagen | P95 s | Geometría s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Limón | 194 | 194 | 191 | 1,55 % | 1,539 | 1,743 | 5,70 |
+| Manzana | 181 | 187 | 189 | 4,42 % | 1,548 | 1,914 | 10,61 |
+| Naranja | 212 | 194 | 198 | 6,60 % | 1,421 | 1,649 | 6,74 |
+| Pera | 157 | 164 | 161 | 2,55 % | 1,358 | 1,572 | 5,28 |
+
+Se ejecutó el punto de entrada original con PyTorch 2.6.0+cu124 y RF-DETR 1.13.0 en Python 3.12. Los tres ZIP se comprobaron por SHA-256 antes de la extracción. Se copiaron localmente cámaras e imágenes sin etiquetas ni caché de detecciones. La instrumentación externa sincroniza CUDA tras la inferencia de cada imagen. Se incluye el primer fotograma.
+
+- **Tiempo de pared** de 788,92 s para el proceso de conteo completo, 1,644 s por imagen. La carga del predictor ocupa 8,58 s, el detector 704,04 s y la reconstrucción 28,33 s. Los 47,96 s restantes incluyen arranque, conversión de máscaras, registro, escritura y cierre. La instalación y la preparación de datos quedan fuera. Frente a los 22.177,73 s en CPU se observa una aceleración de 28,1 veces entre equipos.
+- **Memoria CUDA** de 0,497 GiB asignados y 0,799 GiB reservados en el pico medido por PyTorch. Estas cifras excluyen memoria ajena al asignador de PyTorch.
+- **Parte 1.** El comando detect devuelve 222 máscaras válidas en CUDA y 227 en CPU para la misma imagen. La prueba independiente en GPU tarda 15,63 s. El contrato de salida se cumple, sin afirmar equivalencia de las máscaras.
+- **Presupuesto.** Al mismo ritmo, 960 imágenes supondrían unos 26 min 18 s en la T4 frente a 60 minutos disponibles. El cálculo duplica también el coste de arranque. La máquina oficial utiliza una RTX 2060 de 6 GB. El margen en la T4 justifica mantener las 120 vistas mientras se comprueba la máquina objetivo.
+
+Para reproducir el análisis, colocar en la carpeta de Mi unidad `Vision G3 - Validacion CUDA Parte 2` el ZIP de entrega `team_g3.zip`, el archivo original `fruits_part2.zip` y `detect_muestra.zip` con `images.json` e `images/img_000001.jpg` de la parte 1. El notebook comprueba las [huellas de esta ejecución](resultados_parte2/cuda_t4/huellas.json). Al reempaquetar pueden cambiar las huellas incluso con archivos idénticos. Comprobar el contenido antes de ajustar esos valores. Ejecutar todas las celdas con GPU. Los informes aparecen en `resultados` en una carpeta por sesión. Para verificar localmente los identificadores, las 480 imágenes y la métrica con las etiquetas del repositorio, ejecutar `python analysis/comprobar_cuda.py analysis/resultados_parte2/cuda_t4`.
+
+## Fase 30 · Control de precisión en la misma T4
+
+[Informe sin autocast FP16](resultados_parte2/cuda_t4/control_fp32/informe.json) · [Medidas por fotograma](resultados_parte2/cuda_t4/control_fp32/fotogramas.csv)
+
+La última celda ejecuta un control adicional si alguna fila difiere. En una copia temporal se sustituye únicamente el contexto de precisión mixta del detector por `nullcontext()`. Se vuelve a ejecutar el conteo sin caché con los mismos pesos, las mismas 480 imágenes y los mismos umbrales. El ZIP de entrega permanece intacto.
+
+| Configuración | Limón | Manzana | Naranja | Pera | Error medio | Tiempo total | Pico reservado |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| CPU | 194 | 187 | 194 | 164 | 4,07 % | 6 h 09 min 38 s | — |
+| T4 · ZIP original | 191 | 189 | 198 | 161 | 3,78 % | 13 min 09 s | 0,799 GiB |
+| T4 · sin autocast FP16 | 194 | 187 | 193 | 165 | 4,34 % | 20 min 06 s | 0,723 GiB |
+
+Las tres ejecuciones suman 739. El control coincide con CPU en 14 filas de 16. Quedan una naranja menos y una pera más. Desactivar la precisión mixta reduce las discrepancias sin eliminarlas. El control tarda 417,37 s más y eleva el error en 0,56 puntos frente al ZIP original. El detector ocupa 1.123,84 s y el pico asignado es de 0,434 GiB. La comparación cubre una ejecución por configuración. Harían falta repeticiones y un cruce de máscaras antes de atribuir cada diferencia a una operación concreta.
+
+**Decisión.** Conservar la precisión mixta del ZIP y las 120 vistas disponibles. La variante original tiene el menor error observado y el menor tiempo. El 3,78 % corresponde a esta T4 y a estos cuatro árboles de entrenamiento. Informar por separado del 4,07 % de CPU. Para comprobar el control, repetir el comando anterior con la subcarpeta `control_fp32`.
+
 ## Próximos pasos y criterios de aceptación
 
-1. En la máquina CUDA medir el tiempo y el pico de memoria del proceso completo, incluida la carga. Comprobar el límite del enunciado antes de decidir si compensa agrupar recortes en lotes. Mantener el orden de las detecciones y evaluar el efecto de la precisión mixta.
+1. En la RTX 2060 de evaluación confirmar el tiempo y el pico de memoria del proceso completo, incluida la carga. Comprobar el límite del enunciado antes de decidir si compensa agrupar recortes en lotes. Mantener el orden de las detecciones y evaluar el efecto de la precisión mixta.
 2. Entrenar la variante equilibrada con GPU y contrastarla con el entrenamiento original. Exigir una mejora del error por árbol sin una pérdida sistemática de cobertura en cítricos. Separar el coste de entrenamiento del coste de inferencia.
 3. Reservar árboles nuevos para la evaluación final. Mantener fijos los umbrales y comparar la media a 100 mm, la posición mejor respaldada a 50 mm y la alternativa a 100 mm. Registrar las cuatro clases, el error de cada árbol, el promedio, las parejas a 5 cm cuando existan coordenadas y los centros sin pareja. No incorporar etiquetas de evaluación a la selección de ventanas.
 
