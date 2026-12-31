@@ -1,0 +1,89 @@
+{
+  "error_pct": 3.7794563852205885,
+  "mismo_redondeo": false,
+  "coincidencia_exacta": false,
+  "diferencias": [
+    {
+      "seq": 1,
+      "categoria": 4,
+      "CPU": 194,
+      "CUDA": 191,
+      "real": 194
+    },
+    {
+      "seq": 2,
+      "categoria": 2,
+      "CPU": 187,
+      "CUDA": 189,
+      "real": 181
+    },
+    {
+      "seq": 3,
+      "categoria": 1,
+      "CPU": 194,
+      "CUDA": 198,
+      "real": 212
+    },
+    {
+      "seq": 4,
+      "categoria": 3,
+      "CPU": 164,
+      "CUDA": 161,
+      "real": 157
+    }
+  ],
+  "gpu": "Tesla T4",
+  "total_s": 788.9153428459999,
+  "pico_asignado_GiB": 0.4971914291381836,
+  "pico_reservado_GiB": 0.798828125,
+  "secuencias": [
+    {
+      "secuencia": "seq_01",
+      "real": 194,
+      "CPU": 194,
+      "CUDA": 191,
+      "error_pct": 1.5463917525773196,
+      "detector_s": 184.708495981,
+      "media_s": 1.5392374665083333,
+      "mediana_s": 1.4553059024999868,
+      "p95_s": 1.7434724443000023,
+      "geometria_s": 5.702103213999976
+    },
+    {
+      "secuencia": "seq_02",
+      "real": 181,
+      "CPU": 187,
+      "CUDA": 189,
+      "error_pct": 4.419889502762431,
+      "detector_s": 185.80569115499918,
+      "media_s": 1.5483807596249932,
+      "mediana_s": 1.4954108790000191,
+      "p95_s": 1.9139933615499956,
+      "geometria_s": 10.613213765000069
+    },
+    {
+      "secuencia": "seq_03",
+      "real": 212,
+      "CPU": 194,
+      "CUDA": 198,
+      "error_pct": 6.60377358490566,
+      "detector_s": 170.56877554000096,
+      "media_s": 1.4214064628333414,
+      "mediana_s": 1.3791047184999456,
+      "p95_s": 1.6492665403500724,
+      "geometria_s": 6.739806721000036
+    },
+    {
+      "secuencia": "seq_04",
+      "real": 157,
+      "CPU": 164,
+      "CUDA": 161,
+      "error_pct": 2.5477707006369426,
+      "detector_s": 162.96112730799996,
+      "media_s": 1.358009394233333,
+      "mediana_s": 1.3274839105000638,
+      "p95_s": 1.57213568654999,
+      "geometria_s": 5.27509639799996
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "sequence_id": 1,
+    "category_id": 1,
+    "count": 0
+  },
+  {
+    "sequence_id": 1,
+    "category_id": 2,
+    "count": 0
+  },
+  {
+    "sequence_id": 1,
+    "category_id": 3,
+    "count": 0
+  },
+  {
+    "sequence_id": 1,
+    "category_id": 4,
+    "count": 194
+  },
+  {
+    "sequence_id": 2,
+    "category_id": 1,
+    "count": 0
+  },
+  {
+    "sequence_id": 2,
+    "category_id": 2,
+    "count": 187
+  },
+  {
+    "sequence_id": 2,
+    "category_id": 3,
+    "count": 0
+  },
+  {
+    "sequence_id": 2,
+    "category_id": 4,
+    "count": 0
+  },
+  {
+    "sequence_id": 3,
+    "category_id": 1,
+    "count": 194
+  },
+  {
+    "sequence_id": 3,
+    "category_id": 2,
+    "count": 0
+  },
+  {
+    "sequence_id": 3,
+    "category_id": 3,
+    "count": 0
+  },
+  {
+    "sequence_id": 3,
+    "category_id": 4,
+    "count": 0
+  },
+  {
+    "sequence_id": 4,
+    "category_id": 1,
+    "count": 0
+  },
+  {
+    "sequence_id": 4,
+    "category_id": 2,
+    "count": 0
+  },
+  {
+    "sequence_id": 4,
+    "category_id": 3,
+    "count": 164
+  },
+  {
+    "sequence_id": 4,
+    "category_id": 4,
+    "count": 0
+  }
+]

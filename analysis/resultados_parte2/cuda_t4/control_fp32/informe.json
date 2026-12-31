@@ -1,0 +1,59 @@
+{
+  "control": "sin autocast FP16",
+  "error_pct": 4.343180669822276,
+  "coincidencia_exacta": false,
+  "total_s": 1206.282485935,
+  "gpu": "Tesla T4",
+  "pico_asignado_GiB": 0.43403148651123047,
+  "pico_reservado_GiB": 0.72265625,
+  "secuencias": [
+    {
+      "secuencia": "seq_01",
+      "real": 194,
+      "CPU": 194,
+      "CUDA": 194,
+      "error_pct": 0.0,
+      "detector_s": 291.1745979650018,
+      "media_s": 2.4264549830416815,
+      "mediana_s": 2.378895815999954,
+      "p95_s": 2.66586784604998,
+      "geometria_s": 6.267817121000007
+    },
+    {
+      "secuencia": "seq_02",
+      "real": 181,
+      "CPU": 187,
+      "CUDA": 187,
+      "error_pct": 3.314917127071823,
+      "detector_s": 281.13591347099987,
+      "media_s": 2.342799278924999,
+      "mediana_s": 2.3096489619998692,
+      "p95_s": 2.553674745750027,
+      "geometria_s": 9.796090765000145
+    },
+    {
+      "secuencia": "seq_03",
+      "real": 212,
+      "CPU": 194,
+      "CUDA": 193,
+      "error_pct": 8.962264150943396,
+      "detector_s": 280.0969220739996,
+      "media_s": 2.33414101728333,
+      "mediana_s": 2.3109780140000566,
+      "p95_s": 2.56344671310012,
+      "geometria_s": 5.396222669000053
+    },
+    {
+      "secuencia": "seq_04",
+      "real": 157,
+      "CPU": 164,
+      "CUDA": 165,
+      "error_pct": 5.095541401273885,
+      "detector_s": 271.4307257369992,
+      "media_s": 2.261922714474993,
+      "mediana_s": 2.234254397500081,
+      "p95_s": 2.4644736314002103,
+      "geometria_s": 6.192935501000193
+    }
+  ]
+}

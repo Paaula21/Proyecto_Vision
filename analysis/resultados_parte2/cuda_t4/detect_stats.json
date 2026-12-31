@@ -1,0 +1,9 @@
+{
+  "gpu": "Tesla T4",
+  "torch": "2.6.0+cu124",
+  "frames": [],
+  "geometry_s": [],
+  "peak_allocated": 533855232,
+  "peak_reserved": 855638016,
+  "wall_s": 15.631138166000028
+}

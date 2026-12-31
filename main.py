@@ -67,7 +67,7 @@ def coco_rle(mask):
     return {"size": list(mask.shape), "counts": encoded["counts"].decode("ascii")}
 
 
-def write_predictions(input_dir, output_path, detector, device="cpu"):
+def write_predictions(input_dir, output_path, detector, device=None):
     """Ejecuta el detector para todas las imágenes del contrato oficial."""
     images = json.loads((input_dir / "images.json").read_text(encoding="utf-8"))["images"]
     try:
@@ -76,10 +76,16 @@ def write_predictions(input_dir, output_path, detector, device="cpu"):
     except ModuleNotFoundError:
         context = contextlib.nullcontext()
 
+    if device is None and hasattr(detector, "parameters"):
+        parameter = next(detector.parameters(), None)
+        if parameter is not None:
+            device = parameter.device
     predictions = []
     with context:
         for image in images:
-            image_tensor = image_to_tensor(input_dir / "images" / image["file_name"]).to(device)
+            image_tensor = image_to_tensor(input_dir / "images" / image["file_name"])
+            if device is not None:
+                image_tensor = image_tensor.to(device)
             outputs = detector([image_tensor])[0]
             masks = outputs["masks"].detach().cpu().numpy()[:, 0] >= 0.5
             labels = outputs["labels"].detach().cpu().numpy()
@@ -118,14 +124,19 @@ def main(argv=None):
     detect.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS)
     detect.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
 
+    from src.counting.cli import add_count, run_count
+
+    add_count(subcommands)
     args = parser.parse_args(argv)
+    if args.task == "count":
+        return run_count(args)
     if args.task == "detect":
         if args.device == "cuda":
             import torch
 
             if not torch.cuda.is_available():
                 parser.error("Se solicitó CUDA, pero no hay una GPU CUDA disponible")
-        write_predictions(args.input, args.output, load_detector(args.weights, args.device), args.device)
+        write_predictions(args.input, args.output, load_detector(args.weights, args.device))
 
 
 if __name__ == "__main__":

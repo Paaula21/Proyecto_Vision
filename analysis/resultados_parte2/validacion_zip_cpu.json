@@ -1,0 +1,135 @@
+{
+  "device": "cpu",
+  "frames": 480,
+  "cache": false,
+  "detect_images": 1,
+  "detect_masks": 227,
+  "detect_seconds": 179.50189289997797,
+  "count_seconds": 22177.727641099948,
+  "rows": [
+    {
+      "sequence_id": 1,
+      "category_id": 1,
+      "count": 0
+    },
+    {
+      "sequence_id": 1,
+      "category_id": 2,
+      "count": 0
+    },
+    {
+      "sequence_id": 1,
+      "category_id": 3,
+      "count": 0
+    },
+    {
+      "sequence_id": 1,
+      "category_id": 4,
+      "count": 194
+    },
+    {
+      "sequence_id": 2,
+      "category_id": 1,
+      "count": 0
+    },
+    {
+      "sequence_id": 2,
+      "category_id": 2,
+      "count": 187
+    },
+    {
+      "sequence_id": 2,
+      "category_id": 3,
+      "count": 0
+    },
+    {
+      "sequence_id": 2,
+      "category_id": 4,
+      "count": 0
+    },
+    {
+      "sequence_id": 3,
+      "category_id": 1,
+      "count": 194
+    },
+    {
+      "sequence_id": 3,
+      "category_id": 2,
+      "count": 0
+    },
+    {
+      "sequence_id": 3,
+      "category_id": 3,
+      "count": 0
+    },
+    {
+      "sequence_id": 3,
+      "category_id": 4,
+      "count": 0
+    },
+    {
+      "sequence_id": 4,
+      "category_id": 1,
+      "count": 0
+    },
+    {
+      "sequence_id": 4,
+      "category_id": 2,
+      "count": 0
+    },
+    {
+      "sequence_id": 4,
+      "category_id": 3,
+      "count": 164
+    },
+    {
+      "sequence_id": 4,
+      "category_id": 4,
+      "count": 0
+    }
+  ],
+  "exact_reference": true,
+  "errors": [
+    0.0,
+    0.03314917127071823,
+    0.08490566037735849,
+    0.044585987261146494
+  ],
+  "count_error": 0.040660204727305804,
+  "sha256_excluding_readme": {
+    "team_g3/evaluar.py": "116c9a7dd1c952861cac4fa025d6009d6030ff44ec6d674d2d594edafbe2f46d",
+    "team_g3/main.py": "02322e26146bf4cbe19cfcf0b72239d10298427728b41677d0f5765f348300b0",
+    "team_g3/requirements.txt": "c840aaf7a0e7eff735bf915217015ce2257da58675b1dc24028e425d5f3e0b37",
+    "team_g3/src/inference_recortes.py": "0021ea6ef0a9542bbd1ce0ff78c464e15a6b3c0419f57a5ad109045c4f8d46ac",
+    "team_g3/src/rfdetr_inference.py": "917ddf28b154fca4068fe0c53103d89593e1894b81309206a915a718d738e881",
+    "team_g3/src/rfdetr_soft_fusion.py": "34394d7953ace37d4db754eb1865b44e111645604d2924c032afedcb657e651d",
+    "team_g3/weights/calibrador.json": "aec28754abddf8112ac24e118035ad18490b98e76b9b04f0221ccadf954c2552",
+    "team_g3/weights/detector.pth": "e3b483efa2b8eb41dad45eb1f58ce522fad4e88923521fe9140ee6e9490b9d96",
+    "team_g3/weights/inference.json": "5a53307d838be24f1106382d97d561dd88b5d80143fc5ad25a909df24fc28400",
+    "team_g3/weights/metricas_diagnostico.json": "5f1ebfe5e2c678b13f5afb7a8c2075311224506e2abc3ef7e1c9f52508f9b314",
+    "team_g3/entrenamiento/datos.py": "8f8b2d15c42d82f0fd20d5484d6c6689d6db7f2ab8ce47b52e920970f88e0e4e",
+    "team_g3/entrenamiento/entrenar.py": "590f4123c3cb0deb8e1d81a6ed451af675f6fa17b66fd039a1ca5fe07e16557e",
+    "team_g3/src/counting/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "team_g3/src/counting/cli.py": "a69c0b04788566f1a868aa7e5f72d9d7cc6c9e48353080e6cf7f0dc9575e1a58",
+    "team_g3/src/counting/detector.py": "0ad7a585f5b1ead3ef4a46fa932a16fa2163f0c1aa3b35e4087405a6021dae8a",
+    "team_g3/src/counting/geometry.py": "c3fbd5cfa0bfeea743c589ad47581345578b39add35583aee271de759837b3bc"
+  },
+  "repackaged_sha256_excluding_readme": {
+    "team_g3/evaluar.py": "116c9a7dd1c952861cac4fa025d6009d6030ff44ec6d674d2d594edafbe2f46d",
+    "team_g3/main.py": "02322e26146bf4cbe19cfcf0b72239d10298427728b41677d0f5765f348300b0",
+    "team_g3/requirements.txt": "c840aaf7a0e7eff735bf915217015ce2257da58675b1dc24028e425d5f3e0b37",
+    "team_g3/src/inference_recortes.py": "0021ea6ef0a9542bbd1ce0ff78c464e15a6b3c0419f57a5ad109045c4f8d46ac",
+    "team_g3/src/rfdetr_inference.py": "917ddf28b154fca4068fe0c53103d89593e1894b81309206a915a718d738e881",
+    "team_g3/src/rfdetr_soft_fusion.py": "34394d7953ace37d4db754eb1865b44e111645604d2924c032afedcb657e651d",
+    "team_g3/weights/calibrador.json": "aec28754abddf8112ac24e118035ad18490b98e76b9b04f0221ccadf954c2552",
+    "team_g3/weights/detector.pth": "e3b483efa2b8eb41dad45eb1f58ce522fad4e88923521fe9140ee6e9490b9d96",
+    "team_g3/weights/inference.json": "5a53307d838be24f1106382d97d561dd88b5d80143fc5ad25a909df24fc28400",
+    "team_g3/weights/metricas_diagnostico.json": "5f1ebfe5e2c678b13f5afb7a8c2075311224506e2abc3ef7e1c9f52508f9b314",
+    "team_g3/entrenamiento/datos.py": "8f8b2d15c42d82f0fd20d5484d6c6689d6db7f2ab8ce47b52e920970f88e0e4e",
+    "team_g3/entrenamiento/entrenar.py": "590f4123c3cb0deb8e1d81a6ed451af675f6fa17b66fd039a1ca5fe07e16557e",
+    "team_g3/src/counting/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "team_g3/src/counting/cli.py": "a69c0b04788566f1a868aa7e5f72d9d7cc6c9e48353080e6cf7f0dc9575e1a58",
+    "team_g3/src/counting/detector.py": "0ad7a585f5b1ead3ef4a46fa932a16fa2163f0c1aa3b35e4087405a6021dae8a",
+    "team_g3/src/counting/geometry.py": "e2ff0da9e9ac3a1a96d8c58efdcb50e70776394877ebcd87feaff5d426847ed5"
+  }
+}
