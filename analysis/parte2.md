@@ -86,7 +86,7 @@ python analysis/preparar_entrega_parte2.py
 ```
 
 - [11 pruebas de detect](../tests/test_detect_cli.py) y [2 de count](../tests/test_count_cli.py) superadas con la caché local. Se cubren una fruta desde 21 vistas, un árbol vacío y la igualdad de las 16 filas. Sin caché la prueba de cuatro árboles se omite.
-- El ZIP generado en `entrega/parte2/team_g3.zip` se extrajo y reprodujo las 16 filas con cámaras y máscaras sin anotaciones. Se comprobó `detect --help`. En CPU se repitió la inferencia del primer fotograma de la secuencia 01 y coincidieron sus 214 máscaras y las observaciones filtradas. La integración completa desde las 480 imágenes y CUDA siguen pendientes.
+- El ZIP generado en `entrega/parte2/team_g3.zip` se extrajo y reprodujo las 16 filas con cámaras y máscaras sin anotaciones. Se comprobó `detect --help`. En CPU se repitió la inferencia del primer fotograma de la secuencia 01 y coincidieron sus 214 máscaras y las observaciones filtradas. La fase 23 completa la validación desde imágenes en CPU.
 - Para reconstruir el historial, seguir los comandos de los informes en orden. Los primeros experimentos requieren la entrega anterior `team_3`. Los clasificadores usan `scikit-learn==1.10.0` solo en análisis. Los CSV y JSON de resultados permiten revisar las decisiones sin ejecutar la red.
 
 ## Continuación de las pruebas y decisiones
@@ -98,7 +98,8 @@ python analysis/preparar_entrega_parte2.py
 [Validador](validar_zip.py) · `python analysis/validar_zip.py --device cpu` o `--device cuda`. Requiere el ZIP generado en la fase 22, la primera imagen de la parte 1 y las imágenes de las cuatro secuencias. Extrae una copia temporal, bloquea conexiones de socket y resolución de nombres desde Python y copia únicamente imágenes y metadatos de entrada. Las referencias se leen en el proceso evaluador después del conteo. Guarda las salidas en `.artifacts/validacion_zip_cpu/` o `.artifacts/validacion_zip_cuda/`.
 
 - **Parte 1.** Dos ejecuciones de `detect` sobre `img_000001.jpg` devuelven 227 máscaras por ejecución. Se comprueban identificador, rango de puntuación, categoría, dimensiones 960 × 1280 y límite de 300. La primera preparación de la parte 2 falló por permisos de enlaces físicos en Windows. Se sustituyeron por copias y se verificó la presencia de las 480 imágenes.
-- **Parte 2.** Se ha iniciado la ejecución sin caché en CPU. El control de las 16 filas desde máscaras de la fase 22 se mantiene como verificación independiente.
+- **Parte 2.** [Ejecución completa en CPU](resultados_parte2/validacion_zip_cpu.json) desde las 480 imágenes, sin caché ni anotaciones. Las 16 filas coinciden exactamente con la referencia, incluidos los doce ceros. Al contrastar con counts.json se obtiene 4,06602047 %. El programa tardó 22.177,73 s (6 h 09 min 38 s, 46,20 s por imagen con carga y reconstrucción). La prueba de detect duró 179,50 s aparte. La medición de 34,07 s por imagen de la fase 4 tenía otro alcance y otra carga del equipo. No se puede atribuir la diferencia a la geometría.
+- **Reempaquetado.** Tras actualizar el README se compararon los ficheros con los de la ejecución completa. Los pesos y el código coinciden byte a byte salvo geometry.py, cuyo formato de texto cambió. Se verificaron tanto sus líneas normalizadas como la igualdad del árbol sintáctico de Python. El informe conserva ambas listas de huellas. Se repitieron 13 pruebas de interfaz y 5 de consistencia, todas correctas.
 - **Recursos.** PyTorch informa de que CUDA no está disponible en este equipo. El validador mide tiempo de pared por comando y, con CUDA, el pico reservado por PyTorch. Falta medir la GPU de evaluación. No extrapolar un tiempo de GPU desde CPU.
 
 ### Fase 24 · Qué pasó con las 16 pérdidas del consenso
@@ -202,9 +203,8 @@ En los 24 casos se acierta la especie. Sumando los tiempos históricos de infere
 
 ## Próximos pasos y criterios de aceptación
 
-1. Cerrar la comprobación desde imágenes contrastando el JSON del ZIP con `conteo_hibrido.json`. Si cambia una fila, aislar primero las diferencias de máscara, después las asignaciones 3D.
-2. En la máquina CUDA medir el tiempo y el pico de memoria del proceso completo, incluida la carga. Comprobar el límite del enunciado antes de decidir si compensa agrupar recortes en lotes. Mantener el orden de las detecciones y evaluar el efecto de la precisión mixta.
-3. Entrenar la variante equilibrada con GPU y contrastarla con el entrenamiento original. Exigir una mejora del error por árbol sin una pérdida sistemática de cobertura en cítricos. Separar el coste de entrenamiento del coste de inferencia.
-4. Reservar árboles nuevos para la evaluación final. Mantener fijos los umbrales y comparar la media a 100 mm, la posición mejor respaldada a 50 mm y la alternativa a 100 mm. Registrar las cuatro clases, el error de cada árbol, el promedio, las parejas a 5 cm cuando existan coordenadas y los centros sin pareja. No incorporar etiquetas de evaluación a la selección de ventanas.
+1. En la máquina CUDA medir el tiempo y el pico de memoria del proceso completo, incluida la carga. Comprobar el límite del enunciado antes de decidir si compensa agrupar recortes en lotes. Mantener el orden de las detecciones y evaluar el efecto de la precisión mixta.
+2. Entrenar la variante equilibrada con GPU y contrastarla con el entrenamiento original. Exigir una mejora del error por árbol sin una pérdida sistemática de cobertura en cítricos. Separar el coste de entrenamiento del coste de inferencia.
+3. Reservar árboles nuevos para la evaluación final. Mantener fijos los umbrales y comparar la media a 100 mm, la posición mejor respaldada a 50 mm y la alternativa a 100 mm. Registrar las cuatro clases, el error de cada árbol, el promedio, las parejas a 5 cm cuando existan coordenadas y los centros sin pareja. No incorporar etiquetas de evaluación a la selección de ventanas.
 
 Para comprobar la consistencia de las tablas sin pesos ni imágenes, ejecutar `python -m unittest discover -s tests -p test_decisiones_parte2.py`.

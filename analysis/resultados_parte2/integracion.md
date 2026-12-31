@@ -29,4 +29,4 @@ La opción --cache-dir sustituye únicamente la inferencia. Espera un JSON por i
 
 La media de los errores por árbol es 4,0660 %. Los cuatro árboles se usaron para ajustar el método. Esta comprobación mide reproducibilidad en entrenamiento. Queda por medir el rendimiento en árboles nuevos.
 
-Se compararon las 16 filas desde 480 archivos de máscaras y se verificó la inferencia en CPU del primer fotograma de la primera secuencia, con coincidencia de las 214 máscaras y las observaciones filtradas. La ejecución completa desde imágenes y la GPU no se han vuelto a evaluar en esta integración.
+Se compararon las 16 filas desde 480 archivos de máscaras y se verificó la inferencia en CPU del primer fotograma de la primera secuencia, con coincidencia de las 214 máscaras y las observaciones filtradas. La validación posterior del ZIP desde las 480 imágenes sin caché ni etiquetas reprodujo las 16 filas en 6 h 09 min 38 s en CPU. También se validó detect en una imagen con 227 detecciones. Queda pendiente medir CUDA.
